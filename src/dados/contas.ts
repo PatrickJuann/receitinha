@@ -1,4 +1,5 @@
 // Contas e textos do app, sem depender de tela nem de internet
+import { porExtenso } from './abreviacoes.ts'
 import type { Estado, Feito, Ingrediente, Passo, Receita } from './tipos'
 
 const FR: [number, string][] = [[0.25, '¼'], [1 / 3, '⅓'], [0.5, '½'], [2 / 3, '⅔'], [0.75, '¾']]
@@ -20,7 +21,7 @@ export const plural = (u: string, q: number) => {
 }
 export const quantidade = (i: Ingrediente, fator = 1) => (i.q == null ? i.u : `${numero(i.q * fator)}${i.u ? ' ' + plural(i.u, i.q * fator) : ''}`)
 
-const MED = 'xícaras?|colheres|colher|copos?|latas?|caixinhas?|caixas?|pacotes?|pacotinhos?|dentes?|maços?|pés?|ramos?|folhas?|fatias?|pitadas?|gotas?|potes?|vidros?|garrafas?|tabletes?|cubos?|cabeças?|punhados?|litros?|quilos?|gramas?|kg|mg|ml|g|l'
+const MED = 'xícaras?|colheres|colher|copos?|latas?|caixinhas?|caixas?|pacotes?|pacotinhos?|dentes?|maços?|pés?|ramos?|folhas?|fatias?|pitadas?|gotas?|potes?|vidros?|garrafas?|tabletes?|cubos?|cabeças?|punhados?|litros?|unidades?|dúzias?|envelopes?|barras?|quilos?|gramas?|kg|mg|ml|g|l'
 const TAM = '(?: (?:\\([^)]*\\)|de (?:sopa|sobremesa|chá|café|requeijão)|americanos?|cheias?|cheios?|rasas?))*'
 const SING: Record<string, string> = { colheres: 'colher', gramas: 'g', grama: 'g', quilos: 'kg', quilo: 'kg' }
 const paraNumero = (t: string) => {
@@ -34,7 +35,7 @@ const paraNumero = (t: string) => {
 }
 const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 export const lerIngrediente = (linha: string): Ingrediente => {
-  const t = linha.replace(/^[\s•*·-]+/, '').replace(/\s+/g, ' ').trim()
+  const t = porExtenso(linha.replace(/^[\s•*·-]+/, '')).replace(/\s+/g, ' ').trim()
   const m = t.match(/^(\d+\s*(?:e\s*)?\d+\/[1-9]\d*|\d+\/[1-9]\d*|\d*\s*[¼⅓½⅔¾]|\d+(?:[.,]\d+)?|meia?|uma?|dois|duas|três)(?![\p{L}\d]*[/%])\s*(.*)$/iu)
   if (m) {
     const palavra: Record<string, number> = { meia: 0.5, meio: 0.5, um: 1, uma: 1, dois: 2, duas: 2, três: 3 }
@@ -63,9 +64,17 @@ export const escreverIngrediente = (i: Ingrediente) => {
   return q ? `${q} ${n}` : n
 }
 export const lerPasso = (t: string): Passo => {
-  const l = t.replace(/^\s*(?:passo\s*)?\d+\s*[.):-]\s*/i, '').trim(), m = l.match(/^([^:.\n]{2,32}):\s+([\s\S]+)$/)
+  const l = porExtenso(t, true).replace(/^\s*(?:passo\s*)?\d+\s*[.):-]\s*/i, '').trim(), m = l.match(/^([^:.\n]{2,32}):\s+([\s\S]+)$/)
   return m ? { titulo: m[1], texto: maiuscula(m[2]) } : { titulo: '', texto: l }
 }
+// receitas guardadas antes do de-para também aparecem por extenso
+export const itemPorExtenso = (i: Ingrediente): Ingrediente => {
+  const t = escreverIngrediente(i), x = porExtenso(t)
+  if (!i.n || x === t) return i
+  const l = lerIngrediente(x)
+  return { ...i, ...l, q: i.q ?? l.q }
+}
+export const receitaPorExtenso = (r: Receita): Receita => ({ ...r, ingredientes: r.ingredientes.map(itemPorExtenso), passos: r.passos.map(p => ({ ...p, texto: porExtenso(p.texto, true) })), dica: porExtenso(r.dica, true) })
 export const escreverPasso = (p: Passo) => (p.titulo ? `${p.titulo}: ${p.texto}` : p.texto)
 // "asse por 1 hora e 20 minutos" vira um cronômetro de 80 minutos
 export const tempoDoPasso = (t: string): number | null => {

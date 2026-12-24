@@ -1,5 +1,5 @@
 import { deepStrictEqual as igual } from 'node:assert'
-import { escreverIngrediente, lerIngrediente, lerPasso, listaDeCompras, numero, quantidade, tempoDoPasso, relogio } from '../src/dados/contas.ts'
+import { itemPorExtenso, escreverIngrediente, lerIngrediente, lerPasso, listaDeCompras, numero, quantidade, tempoDoPasso, relogio } from '../src/dados/contas.ts'
 const I = (t: string) => { const { q, u, n } = lerIngrediente(t); return [q == null ? q : Math.round(q * 100) / 100, u, n] }
 igual(I('2 1/2 xícaras de farinha de trigo'), [2.5, 'xícara', 'Farinha de trigo']); igual(I('3 ovos'), [3, '', 'Ovos']); igual(I('½ xícara de óleo'), [0.5, 'xícara', 'Óleo'])
 igual(I('1 colher de sopa de fermento'), [1, 'colher de sopa', 'Fermento']); igual(I('2 colheres (sopa) de açúcar'), [2, 'colher (sopa)', 'Açúcar']); igual(I('500g de polvilho'), [500, 'g', 'Polvilho'])
@@ -17,3 +17,15 @@ igual(listaDeCompras({ eu: 'a', segredos: [], encontros: [{ id: 'e', pessoas: 12
 igual(I('2 pés de alface'), [2, 'pé', 'Alface'])
 igual(listaDeCompras({ eu: 'a', segredos: [], encontros: [{ id: 'e', pessoas: 5 }], receitas: [{ ...r('1', 30, ['2 ovos', '500 g de polvilho']), unidade: 'pães' }, r('2', 4, ['1 cebola'])], pratos: ['1', '2'].map(receita_id => ({ encontro_id: 'e', receita_id, quem: 'a' })) } as never, 'e').map(i => quantidade(i) + ' ' + i.n), ['2 Cebola', '2 Ovos', '500 g Polvilho'])
 console.log('contas ok')
+// de-para das abreviações
+for (const [de, para] of [['2 x. de farinha', '2 xícaras de farinha'], ['1 x açúcar', '1 xícara de açúcar'], ['1/2 xíc. de óleo', '½ xícara de óleo'], ['1 1/2 x. de leite', '1½ xícara de leite'], ['2x. farinha', '2 xícaras de farinha'], ['1 c.s. de manteiga', '1 colher de sopa de manteiga'], ['3 C.S. manteiga', '3 colheres de sopa de manteiga'],
+  ['2 cs de óleo', '2 colheres de sopa de óleo'], ['1 c.c. de sal', '1 colher de chá de sal'], ['1/2 cc de sal', '½ colher de chá de sal'], ['2 col. (sopa) de mel', '2 colheres de sopa de mel'], ['1 col. chá de canela', '1 colher de chá de canela'], ['1 c. de sobremesa de fermento', '1 colher de sobremesa de fermento'], ['2 colheres sopa de açúcar', '2 colheres de sopa de açúcar'],
+  ['1 x. (chá) de leite', '1 xícara de chá de leite'], ['200 cc de leite', '200 cc de leite'], ['500 gr. de carne', '500 g de carne'], ['2 pct de biscoito', '2 pacotes de biscoito'], ['1 cx. de creme de leite', '1 caixa de creme de leite'], ['1 dz de ovos', '1 dúzia de ovos'], ['3 un. de banana', '3 unidades de banana'], ['1 lata de leite cond.', '1 lata de leite condensado'], ['Sal q.b.', 'Sal quanto baste'],
+  ['Carne c/ osso', 'Carne com osso'], ['1 x. e meia de açúcar', '1½ xícara de açúcar'], ['1 cebola', '1 cebola'], ['2 colheres (sopa) de açúcar', '2 colheres (sopa) de açúcar'], ['2 cocos', '2 cocos'], ['1 xícara de chá de camomila', '1 xícara de chá de camomila'], ['3 cabeças de alho', '3 cabeças de alho'], ['2 c. de açúcar', '2 c. de açúcar'], ['1 lt de leite', '1 lt de leite'], ['4 salsichas', '4 salsichas'], ['1 copo de coco', '1 copo de coco'], ['1 chuchu', '1 chuchu']]) {
+  igual(escreverIngrediente(lerIngrediente(de)), para); igual(escreverIngrediente(lerIngrediente(para)), para)
+}
+const P = (t: string) => lerPasso(t).texto
+igual(P('Junte 2 x. de farinha e 1 c.s. de fermento'), 'Junte 2 xícaras de farinha e 1 colher de sopa de fermento'); igual(P('Unte uma forma 20 x 30 cm'), 'Unte uma forma 20 x 30 cm'); igual(P('Bata 3 x e pare'), 'Bata 3 x e pare')
+igual(P('Ponha 2 c.s. Depois mexa'), 'Ponha 2 colheres de sopa. Depois mexa'); igual(P('Asse por 40 min. em forno médio'), 'Asse por 40 minutos em forno médio'); igual(P('Asse 1h30 a 180 °C'), 'Asse 1h30 a 180 °C'); igual(tempoDoPasso(P('Asse por 1 h e 20 min')), 80)
+igual(itemPorExtenso({ q: 2, u: '', n: 'X. de farinha' }), { q: 2, u: 'xícara', n: 'Farinha' }); igual(itemPorExtenso({ q: null, u: '', n: '', secreto: true }), { q: null, u: '', n: '', secreto: true })
+console.log('abreviações ok')

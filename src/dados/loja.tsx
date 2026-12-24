@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AppState } from 'react-native'
+import { itemPorExtenso, receitaPorExtenso } from './contas'
 import { demo } from './demo'
 import { sairDaConta } from './entrar'
 import { nuvem, sb, temNuvem } from './nuvem'
@@ -76,7 +77,8 @@ export const LojaProvider = ({ children }: { children: ReactNode }) => {
     const fora = new Set(dados.bloqueios.map(b => b.alvo)), tem = new Set(dados.receitas.map(r => r.id)), conheco = new Set(dados.perfis.map(p => p.id))
     return {
       ...dados, perfis: [...dados.perfis, ...visitas.perfis.filter(p => !conheco.has(p.id))],
-      receitas: [...dados.receitas, ...visitas.receitas.filter(r => !tem.has(r.id) && r.dono !== dados.eu)].filter(r => !fora.has(r.dono)),
+      receitas: [...dados.receitas, ...visitas.receitas.filter(r => !tem.has(r.id) && r.dono !== dados.eu)].filter(r => !fora.has(r.dono)).map(receitaPorExtenso),
+      segredos: dados.segredos.map(s => ({ ...s, ingrediente: itemPorExtenso(s.ingrediente) })),
       feitos: dados.feitos.filter(f => !fora.has(f.quem)), comentarios: dados.comentarios.filter(c => !fora.has(c.quem)),
     }
   }, [dados, visitas])

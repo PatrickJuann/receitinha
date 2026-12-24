@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useRef, useState, type ComponentRef } from 'react'
 import { ScrollView, View } from 'react-native'
 import { escreverIngrediente, escreverPasso, ingredientes, lerIngrediente, lerPasso, pessoa } from '../dados/contas'
+import { porExtenso } from '../dados/abreviacoes'
 import { useLoja } from '../dados/loja'
 import type { Categoria } from '../dados/tipos'
 import { arteDe, Ic, Prato } from '../ui/arte'
@@ -16,13 +17,13 @@ const Rot = ({ children }: { children: string }) => <T s={15} w={700} style={{ m
 export default function Editar() {
   const { id, versao } = useLocalSearchParams<{ id?: string; versao?: string }>(), { e, acoes, rascunho, porRascunho } = useLoja(), topo = useTopo()
   const base = e.receitas.find(r => r.id === (id ?? versao)), [ini] = useState(id || versao ? null : rascunho), L = ini?.lida
-  const [ing0] = useState(() => base ? ingredientes(e, base).filter(i => i.n).map(i => nova(escreverIngrediente(i), i.secreto)) : L ? L.ingredientes.map(t => nova(t)) : [nova(), nova(), nova()])
+  const [ing0] = useState(() => base ? ingredientes(e, base).filter(i => i.n).map(i => nova(escreverIngrediente(i), i.secreto)) : L ? L.ingredientes.map(t => nova(porExtenso(t))) : [nova(), nova(), nova()])
   const [titulo, setTitulo] = useState(base ? base.titulo : (L?.titulo ?? '')), [cat, setCat] = useState<Categoria>(base?.categoria ?? L?.categoria ?? 'salgado')
   const [deQuem, setDeQuem] = useState(versao ? '' : (base?.de_quem ?? ini?.de_quem ?? '')), daVo = versao ? false : (base?.da_vo ?? false)
   const [rende, setRende] = useState(String(base?.rendimento ?? L?.rendimento ?? 4)), [unidade, setUnidade] = useState(base?.unidade ?? L?.unidade ?? 'porções'), [min, setMin] = useState(String(base?.minutos ?? L?.minutos ?? ''))
-  const [ings, setIngs] = useState<Linha[]>(() => ing0), [passos, setPassos] = useState<Linha[]>(() => (base ? base.passos.map(p => nova(escreverPasso(p))) : L?.passos.length ? L.passos.map(t => nova(t)) : [nova()]))
+  const [ings, setIngs] = useState<Linha[]>(() => ing0), [passos, setPassos] = useState<Linha[]>(() => (base ? base.passos.map(p => nova(escreverPasso(p))) : L?.passos.length ? L.passos.map(t => nova(porExtenso(t, true))) : [nova()]))
   const [dica, setDica] = useState(base?.dica ?? L?.dica ?? ''), [mudanca, setMudanca] = useState(versao ? '' : (base?.mudanca ?? '')), [cor, setCor] = useState(base?.cor ?? 'rosa'), [foto, setFoto] = useState<string | null>(versao ? null : (base?.foto ?? null)), [local, setLocal] = useState<string | null>(null)
-  const [duvidas, setDuvidas] = useState(() => (L?.duvidas ?? []).filter(d => ing0[d.ingrediente]).map(d => ({ ...d, k: ing0[d.ingrediente].k, escolha: -1 })))
+  const [duvidas, setDuvidas] = useState(() => (L?.duvidas ?? []).filter(d => ing0[d.ingrediente]).map(d => ({ ...d, opcoes: d.opcoes.map(o => porExtenso(o)), k: ing0[d.ingrediente].k, escolha: -1 })))
   const [verFala, setVerFala] = useState(false), ped = id ? undefined : e.pedidos.find(p => p.id === ini?.pedido_id && p.para === e.eu)
   const caderno = versao ? null : (base?.caderno ?? ini?.caderno ?? null)
 
