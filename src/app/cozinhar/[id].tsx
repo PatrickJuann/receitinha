@@ -3,9 +3,10 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ScrollView, Vibration, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ingredientes, quantidade, relogio, tempoDoPasso } from '../../dados/contas'
+import { ingredientes, relogio, tempoDoPasso } from '../../dados/contas'
 import { useLoja } from '../../dados/loja'
 import { Botao, Redondo, T, Titulo, Toque, useTopo, Voltar } from '../../ui/kit'
+import { Medida } from '../../ui/medida'
 import { C, F } from '../../ui/tema'
 import { Ic } from '../../ui/arte'
 
@@ -32,7 +33,7 @@ export default function Cozinhar() {
       <View style={{ paddingTop: topo, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Voltar ic="x" rotulo="Sair do modo cozinha" /><T s={17} w={700} c="#fff">Passo {Math.min(i + 1, Math.max(total, 1))} de {Math.max(total, 1)}</T><Redondo ic="list" rotulo="Ver ingredientes" onPress={() => setVer(!ver)} bg={ver ? C.amarelo : '#fff'} /></View>
       <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 20, paddingTop: 18 }}>{r.passos.map((_, k) => <View key={k} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: k <= i ? C.amarelo : C.azulEscuro }} />)}</View>
       <ScrollView contentContainerStyle={{ padding: 24, gap: 20, flexGrow: 1 }}>
-        {ver ? <View style={{ backgroundColor: C.amarelo, borderRadius: 22, padding: 18, gap: 8 }}>{ingredientes(e, r).map((g, k) => <View key={k} style={{ flexDirection: 'row', gap: 12 }}><T s={18} style={{ flex: 1 }}>{g.n || 'Ingrediente secreto'}</T><T s={18} w={700}>{quantidade(g, Number(fator) || 1)}</T></View>)}</View> : null}
+        {ver ? <View style={{ backgroundColor: C.amarelo, borderRadius: 22, padding: 18, gap: 8 }}>{ingredientes(e, r).map((g, k) => <View key={k}><Medida i={g} fator={Number(fator) || 1} s={18} /></View>)}</View> : null}
         {p.titulo ? <Titulo s={42} c="#fff">{p.titulo}</Titulo> : null}
         <T s={24} w={500} c="#fff">{p.texto}</T>
         {outros.map(([k, x]) => <Toque key={k} rotulo={`Voltar ao passo ${Number(k) + 1}`} onPress={() => setI(Number(k))} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 12, borderRadius: 14, backgroundColor: x.fim ? C.azulEscuro : C.vermelho }}><Ic n="clock" c="#fff" /><T w={700} c="#fff">Passo {Number(k) + 1}: {x.fim ? relogio(Math.max(0, Math.ceil((x.fim - agora) / 1000))) : 'o tempo acabou!'}</T></Toque>)}

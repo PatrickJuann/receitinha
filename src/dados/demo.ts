@@ -2,11 +2,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Crypto from 'expo-crypto'
 import { lerIngrediente, lerPasso } from './contas'
-import type { Acoes, Estado, Receita } from './tipos'
+import type { Acoes, Avatar, Estado, Receita } from './tipos'
 
-const CHAVE = 'demo-v2', id = () => Crypto.randomUUID(), agora = () => new Date().toISOString()
+const CHAVE = 'demo-v3', id = () => Crypto.randomUUID(), agora = () => new Date().toISOString()
 const dia = (n: number, h = 12, m = 30) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, m, 0, 0); return d.toISOString() }
-const av = (fundo: string, pele: string, cabelo: string, corte: 'short' | 'long' | 'curly' | 'bun' | 'bald', roupa: string) => ({ fundo, pele, cabelo, corte, roupa })
+const av = (fundo: string, pele: string, cabelo: string, corte: string, roupa: string, mais: Partial<Avatar> = {}) => ({ fundo, pele, cabelo, corte, roupa, ...mais })
 const semente = (): Estado => {
   const r = (i: string, dono: string, titulo: string, o: Partial<Receita> & { ing: string[]; pas: string[] }): Receita => {
     const { ing, pas, ...resto } = o
@@ -27,20 +27,26 @@ const semente = (): Estado => {
   for (const x of receitas) x.publica = ['bolo', 'brig', 'lasanha'].includes(x.id)
   // de gente que não é do grupo: aparecem só na busca e no perfil
   const deFora = [
-    r('moqueca', 'marta', 'Moqueca de banana-da-terra', { publica: true, arte: 'feijao', cor: 'amarelo', rendimento: 4, minutos: 40, dica: 'Banana bem madura desmancha. Escolha as firmes.', ing: ['4 bananas-da-terra', '1 vidro de leite de coco', '2 tomates', '1 pimentão', '3 colheres de sopa de azeite de dendê', 'Coentro a gosto'], pas: ['Refogue: Doure a cebola, o tomate e o pimentão no azeite.', 'Cozinhe: Junte a banana e o leite de coco por 15 minutos.', 'Finalize: Dendê e coentro por cima, com o fogo já baixo.'], criado_em: dia(-3) }),
-    r('cuca', 'marta', 'Cuca de uva', { publica: true, categoria: 'doce', de_quem: 'Oma Hilda', arte: 'bolo', cor: 'ceu', rendimento: 12, unidade: 'fatias', minutos: 90, ing: ['3 xícaras de farinha de trigo', '1 xícara de açúcar', '2 ovos', '1 copo de leite morno', '500 g de uva', '100 g de manteiga'], pas: ['Massa: Misture tudo, menos a uva, e deixe crescer por 40 minutos.', 'Farofa: Esfregue manteiga, açúcar e farinha com os dedos.', 'Asse: Uva por cima, farofa e forno a 180 °C por 35 minutos.'], criado_em: dia(-8) }),
+    r('moqueca', 'marta', 'Moqueca de banana-da-terra', { publica: true, arte: 'moqueca', cor: 'menta', rendimento: 4, minutos: 40, dica: 'Banana bem madura desmancha. Escolha as firmes.', ing: ['4 bananas-da-terra', '1 vidro de leite de coco', '2 tomates', '1 pimentão', '3 colheres de sopa de azeite de dendê', 'Coentro a gosto'], pas: ['Refogue: Doure a cebola, o tomate e o pimentão no azeite.', 'Cozinhe: Junte a banana e o leite de coco por 15 minutos.', 'Finalize: Dendê e coentro por cima, com o fogo já baixo.'], criado_em: dia(-3) }),
+    r('cuca', 'marta', 'Cuca de uva', { publica: true, categoria: 'doce', de_quem: 'Oma Hilda', arte: 'bolo_simples', cor: 'ceu', rendimento: 12, unidade: 'fatias', minutos: 90, ing: ['3 xícaras de farinha de trigo', '1 xícara de açúcar', '2 ovos', '1 copo de leite morno', '500 g de uva', '100 g de manteiga'], pas: ['Massa: Misture tudo, menos a uva, e deixe crescer por 40 minutos.', 'Farofa: Esfregue manteiga, açúcar e farinha com os dedos.', 'Asse: Uva por cima, farofa e forno a 180 °C por 35 minutos.'], criado_em: dia(-8) }),
     r('limonada', 'davi', 'Limonada com capim-santo', { publica: true, categoria: 'bebida', arte: 'copo', cor: 'coral', rendimento: 6, unidade: 'copos', minutos: 10, ing: ['4 limões', '1 litro de água gelada', '1 maço de capim-santo', 'Açúcar a gosto'], pas: ['Bata: Capim-santo com metade da água.', 'Coe e misture: Junte o limão, o resto da água e o açúcar.'], criado_em: dia(-5) }),
+  ]
+  // ainda só no livro da Ana, para experimentar compartilhar de dentro do grupo
+  const soDela = [
+    r('coxinha', 'ana', 'Coxinha de frango', { arte: 'coxinha', cor: 'menta', rendimento: 20, unidade: 'coxinhas', minutos: 90, ing: ['500 g de peito de frango', '3 xícaras de farinha de trigo', '3 xícaras de caldo de frango', '2 colheres de sopa de manteiga', '1 cebola', 'Farinha de rosca a gosto'], pas: ['Recheio: Cozinhe, desfie e tempere o frango.', 'Massa: Ferva o caldo com a manteiga, jogue a farinha de uma vez e mexa até soltar da panela.', 'Modele: Recheie, feche em gota, passe na farinha de rosca e frite por 5 minutos.'], criado_em: dia(-5) }),
+    r('pizza', 'ana', 'Pizza de sexta', { arte: 'pizza', cor: 'lilas', rendimento: 8, unidade: 'fatias', minutos: 70, ing: ['3 xícaras de farinha de trigo', '1 colher de sopa de fermento biológico', '1 copo de água morna', '1 lata de molho de tomate', '300 g de queijo', 'Manjericão a gosto'], pas: ['Massa: Misture, sove e deixe crescer por 40 minutos.', 'Monte: Abra, espalhe o molho e o queijo.', 'Asse: Forno a 230 °C por 15 minutos.'], criado_em: dia(-4) }),
+    r('pave', 'ana', 'Pavê de chocolate', { categoria: 'doce', arte: 'pave', cor: 'amarelo', rendimento: 10, minutos: 40, ing: ['2 pacotes de biscoito de maisena', '1 lata de leite condensado', '500 ml de leite', '4 colheres de sopa de chocolate em pó', '1 caixinha de creme de leite'], pas: ['Creme: Cozinhe o leite, o leite condensado e o chocolate por 10 minutos.', 'Monte: Camadas de biscoito e creme.', 'Gele: Leve à geladeira por 4 horas.'], criado_em: dia(-3) }),
   ]
   const pao = receitas.find(x => x.id === 'pao')!
   pao.ingredientes[5] = { q: null, u: '', n: '', secreto: true }
   const g = 'andrade', pri = 'primas', fam = ['vo', 'celia', 'beto', 'ana', 'julia', 'pedro']
   return {
     eu: 'ana',
-    perfis: [{ id: 'ana', nome: 'Ana', avatar: av('#FFCF40', '#C98A5E', '#2B1414', 'curly', '#2340C7') }, { id: 'vo', nome: 'Vó Lourdes', avatar: av('#FFC2CC', '#E9B48E', '#F4F2F7', 'bun', '#2340C7') }, { id: 'celia', nome: 'Tia Célia', avatar: av('#FFCF40', '#C98A5E', '#7A2E12', 'long', '#D0321A') }, { id: 'beto', nome: 'Tio Beto', avatar: av('#DCE4FF', '#A86B43', '#1B1A2E', 'bald', '#FFCF40') }, { id: 'julia', nome: 'Júlia', avatar: av('#FFC2CC', '#8A5533', '#1B1A2E', 'long', '#FFCF40') }, { id: 'pedro', nome: 'Pedro', avatar: av('#DCE4FF', '#E0A57C', '#5A2F14', 'short', '#D0321A') }, { id: 'marta', nome: 'Marta', avatar: av('#FF9C8A', '#F3CDA8', '#C97E14', 'long', '#3E9B4F') }, { id: 'davi', nome: 'Davi', avatar: av('#DCE4FF', '#5E3822', '#1B1A2E', 'curly', '#FFCF40') }],
+    perfis: [{ id: 'ana', nome: 'Ana', avatar: av('#FFCF40', '#C98A5E', '#2B1414', 'cachos', '#2340C7', { estampa: 'avental' }) }, { id: 'vo', nome: 'Vó Lourdes', avatar: av('#FFC2CC', '#E9B48E', '#F4F2F7', 'bun', '#7A3FA8', { estampa: 'bolinhas' }) }, { id: 'celia', nome: 'Tia Célia', avatar: av('#FFCF40', '#C98A5E', '#7A2E12', 'chanel', '#D0321A', { enfeite: 'flor' }) }, { id: 'beto', nome: 'Tio Beto', avatar: av('#DCE4FF', '#A86B43', '#1B1A2E', 'bald', '#F58A1F', { estampa: 'xadrez' }) }, { id: 'julia', nome: 'Júlia', avatar: av('#FFC2CC', '#8A5533', '#1B1A2E', 'trancas', '#FFCF40', { estampa: 'listras' }) }, { id: 'pedro', nome: 'Pedro', avatar: av('#DCE4FF', '#E0A57C', '#5A2F14', 'topete', '#2F8F9D', { enfeite: 'oculos', estampa: 'gola' }) }, { id: 'marta', nome: 'Marta', avatar: av('#FF9C8A', '#F3CDA8', '#C97E14', 'rabo', '#3E9B4F', { enfeite: 'brincos' }) }, { id: 'davi', nome: 'Davi', avatar: av('#DCE4FF', '#5E3822', '#1B1A2E', 'dreads', '#FFCF40', { estampa: 'bolinhas' }) }],
     grupos: [{ id: g, nome: 'Família Andrade', criado_por: 'ana', criado_em: dia(-100) }, { id: pri, nome: 'Primas na cozinha', criado_por: 'julia', criado_em: dia(-20) }],
     membros: [...fam.map((u, i) => ({ grupo_id: g, user_id: u, papel: u === 'ana' ? ('admin' as const) : ('membro' as const), entrou_em: dia(-100 + i) })), ...['julia', 'ana'].map((u, i) => ({ grupo_id: pri, user_id: u, papel: i ? ('membro' as const) : ('admin' as const), entrou_em: dia(-20 + i) }))],
     convites: [{ grupo_id: g, codigo: 'COUVEFLOR2' }, { grupo_id: pri, codigo: 'PRMASCZ234' }],
-    receitas: [...receitas, ...deFora], receita_grupos: [...receitas.map(x => ({ receita_id: x.id, grupo_id: g, criado_em: x.criado_em })), { receita_id: 'brig', grupo_id: pri, criado_em: dia(-9) }],
+    receitas: [...receitas, ...soDela, ...deFora], receita_grupos: [...receitas.map(x => ({ receita_id: x.id, grupo_id: g, criado_em: x.criado_em })), { receita_id: 'brig', grupo_id: pri, criado_em: dia(-9) }],
     guardadas: ['bolo', 'feijoada', 'pudim', 'pao', 'lasanha'].map(receita_id => ({ receita_id })),
     segredos: [{ receita_id: 'pao', grupo_id: g, ingrediente: { q: 1, u: 'pitada', n: 'Noz-moscada ralada na hora' } }],
     panelas: [{ id: 'p0', grupo_id: g, receita_id: 'pudim', titulo: 'Pudim de leite', escolhida_por: 'vo', ate: dia(-15).slice(0, 10), criado_em: dia(-22) }, { id: 'p1', grupo_id: g, receita_id: 'lasanha', titulo: 'Lasanha da Célia', escolhida_por: 'celia', ate: dia(-6).slice(0, 10), criado_em: dia(-13) }, { id: 'p2', grupo_id: g, receita_id: 'feijoada', titulo: 'Feijoada de sábado', escolhida_por: 'beto', ate: dia(4).slice(0, 10), criado_em: dia(-2) }],
@@ -88,8 +94,16 @@ export const demo: Acoes = {
   }),
   guardar: (k, sim) => muda(e => { e.guardadas = [...e.guardadas.filter(x => x.receita_id !== k), ...(sim ? [{ receita_id: k }] : [])] }),
   criarGrupo: nome => muda(e => { const g = id(); e.grupos = [...e.grupos, { id: g, nome, criado_por: e.eu, criado_em: agora() }]; e.membros = [...e.membros, { grupo_id: g, user_id: e.eu, papel: 'admin', entrou_em: agora() }]; e.convites = [...e.convites, { grupo_id: g, codigo: 'EXEMPLO234' }]; return g }),
-  verConvite: async () => null,
-  entrar: async () => erro('Na família de exemplo não dá para entrar em outro grupo. Entre com a sua conta para usar um código de verdade.'),
+  // um convite de mentirinha, para mostrar como é chegar pelo link
+  verConvite: async c => (c === 'EXEMPLO234' ? { grupo: 'Primos da praia', pessoas: 4 } : null),
+  entrar: async c => c !== 'EXEMPLO234' ? erro('Na família de exemplo não dá para entrar em outro grupo. Entre com a sua conta para usar um convite de verdade.') : muda(e => {
+    const g = 'primos'
+    if (e.grupos.some(x => x.id === g)) return g
+    e.grupos = [...e.grupos, { id: g, nome: 'Primos da praia', criado_por: 'julia', criado_em: agora() }]
+    e.membros = [...e.membros, ...['julia', 'pedro', 'davi', 'beto', e.eu].map(u => ({ grupo_id: g, user_id: u, papel: u === 'julia' ? 'admin' as const : 'membro' as const, entrou_em: agora() }))]
+    e.convites = [...e.convites, { grupo_id: g, codigo: 'PRAIA23456' }]
+    return g
+  }),
   trocarConvite: g => muda(e => { e.convites = e.convites.map(c => (c.grupo_id === g ? { ...c, codigo: id().replace(/[^A-Z2-9]/gi, '').toUpperCase().padEnd(10, 'K').slice(0, 10) } : c)) }),
   sairDoGrupo: (g, u) => muda(e => {
     const q = u ?? e.eu

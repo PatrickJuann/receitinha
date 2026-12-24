@@ -52,10 +52,15 @@ export const lerIngrediente = (linha: string): Ingrediente => {
   const g = t.match(/^(.*?)[,]?\s+(a gosto|à vontade|quanto baste|no olho|o quanto baste)$/i)
   return g ? { q: null, u: g[2].toLowerCase(), n: maiuscula(g[1]) } : { q: null, u: '', n: maiuscula(t) }
 }
+// como num livro de receitas: primeiro a quantidade, depois o que é. "3 xícaras" + "de óleo", "4" + "ovos", "" + "Sal a gosto"
+export const partes = (i: Ingrediente, fator = 1) => {
+  if (i.q == null) return { q: '', n: [i.n, i.u].filter(Boolean).join(' ') }
+  const n = i.n.charAt(0).toLowerCase() + i.n.slice(1)
+  return { q: quantidade(i, fator), n: i.u ? `de ${n}` : n }
+}
 export const escreverIngrediente = (i: Ingrediente) => {
-  if (i.q == null) return [i.n, i.u].filter(Boolean).join(' ')
-  const q = quantidade(i)
-  return i.u ? `${q} de ${i.n.charAt(0).toLowerCase() + i.n.slice(1)}` : `${q} ${i.n.charAt(0).toLowerCase() + i.n.slice(1)}`
+  const { q, n } = partes(i)
+  return q ? `${q} ${n}` : n
 }
 export const lerPasso = (t: string): Passo => {
   const l = t.replace(/^\s*(?:passo\s*)?\d+\s*[.):-]\s*/i, '').trim(), m = l.match(/^([^:.\n]{2,32}):\s+([\s\S]+)$/)
@@ -122,6 +127,8 @@ export const faz = (iso: string, agora = Date.now()) => {
   if (m < 48 * 60) return 'ontem'
   return m < 7 * 24 * 60 ? `há ${Math.floor(m / 1440)} dias` : `${d.getDate()} de ${MESES[d.getMonth()]}`
 }
+// aceita o código solto ou o link inteiro do convite
+export const codigoDoConvite = (t: string) => (t.match(/\/c\/([A-Za-z0-9]+)/)?.[1] ?? t).replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 10)
 export const cita = (s: string) => /^(a|vó|vo|tia|mãe|dona|prima|madrinha)\b/i.test(s)
 export const de = (e: Estado, r: Receita) => r.de_quem || pessoa(e, r.dono).nome
 

@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { dataLonga, hora, listaDeCompras, pessoa, quantidade, receitasDoGrupo, souAdmin } from '../../dados/contas'
+import { dataLonga, escreverIngrediente, hora, listaDeCompras, pessoa, receitasDoGrupo, souAdmin } from '../../dados/contas'
 import { useLoja } from '../../dados/loja'
 import { Prato, Rosto } from '../../ui/arte'
 import { avisa, Botao, Campo, Chip, confirma, Mao, mensagem, Redondo, Sub, T, Tela, Titulo, Toque, useTopo, volta, Voltar, mandar } from '../../ui/kit'
+import { Medida } from '../../ui/medida'
 import { C, fundos } from '../../ui/tema'
 
 export default function EncontroTela() {
@@ -14,13 +15,13 @@ export default function EncontroTela() {
   const semReceita = meus.filter(p => !e.receitas.some(r => r.id === p.receita_id))
   const leva = async (p: string, s: boolean) => { try { await acoes.levar(p, s) } catch (x) { avisa(mensagem(x)) } }
   const por = async () => { const r = e.receitas.find(x => x.id === rec), t = nome.trim() || r?.titulo; if (!t) return avisa('Escreva o prato ou escolha uma receita.'); await acoes.porPrato({ encontro_id: en.id, nome: t.slice(0, 80), receita_id: rec }); setNome(''); setRec(null); setMais(false) }
-  const texto = [...itens.map(i => `• ${i.n}${quantidade(i) ? `: ${quantidade(i)}` : ''}`), ...semReceita.map(p => `• O que for preciso para ${p.nome}`)]
+  const texto = [...itens.map(i => `• ${escreverIngrediente(i)}`), ...semReceita.map(p => `• O que for preciso para ${p.nome}`)]
   return (
     <Tela topo={<View style={{ backgroundColor: C.azul, paddingTop: topo, paddingHorizontal: 20, paddingBottom: 20, gap: 12 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Voltar /><Redondo ic="plus" rotulo="Marcar outro encontro" onPress={() => router.push('/encontro/novo')} /></View><Titulo s={36} c="#fff">{en.titulo}</Titulo><T w={600} c="#fff">{dataLonga(en.quando)}, {hora(en.quando)}{en.onde ? `, ${en.onde}` : ''}</T></View>}
       pe={<Botao t={lista ? 'Ver os pratos' : 'Minha lista de compras'} ic="list" bg={C.amarelo} fg={C.tinta} onPress={() => setLista(!lista)} />}>
       {lista ? <>
         <Titulo s={28}>Minha lista</Titulo>
-        {texto.length ? <><T s={15}>Já ajustada para {en.pessoas} pessoas.</T>{itens.map((i, k) => <View key={k} style={{ flexDirection: 'row', gap: 12, minHeight: 44, alignItems: 'center', borderBottomWidth: 1, borderColor: C.linha }}><T s={17} style={{ flex: 1 }}>{i.n}</T><T s={17} w={700}>{quantidade(i)}</T></View>)}{semReceita.map(p => <Mao key={p.id}>{p.nome}: sem receita ligada, anote o que precisa.</Mao>)}<Botao t="Mandar a lista" ic="share" bg="#fff" fg={C.tinta} borda onPress={async () => { await mandar(`Compras para ${en.titulo}\n${texto.join('\n')}`) }} /></> : <T>Escolha um prato para levar e os ingredientes aparecem aqui.</T>}
+        {texto.length ? <><T s={15}>Já ajustada para {en.pessoas} pessoas.</T>{itens.map((i, k) => <View key={k} style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 1, borderColor: C.linha }}><Medida i={i} /></View>)}{semReceita.map(p => <Mao key={p.id}>{p.nome}: sem receita ligada, anote o que precisa.</Mao>)}<Botao t="Mandar a lista" ic="share" bg="#fff" fg={C.tinta} borda onPress={async () => { await mandar(`Compras para ${en.titulo}\n${texto.join('\n')}`) }} /></> : <T>Escolha um prato para levar e os ingredientes aparecem aqui.</T>}
       </> : <>
         <Sub>{!ps.length ? 'Ponha os pratos na lista' : faltam === 0 ? 'Mesa completa!' : faltam === 1 ? 'Falta 1 prato' : `Faltam ${faltam} pratos`}</Sub>
         {ps.map(p => { const r = e.receitas.find(x => x.id === p.receita_id), eu = p.quem === e.eu; return (

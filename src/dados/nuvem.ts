@@ -13,6 +13,7 @@ export const sb = createClient(URL_ || 'https://sem-projeto.supabase.co', CHAVE 
 if (temNuvem && Platform.OS !== 'web') AppState.addEventListener('change', s => (s === 'active' ? sb.auth.startAutoRefresh() : sb.auth.stopAutoRefresh()))
 
 const ok = <D>(r: { data: D; error: { message: string } | null }): D => { if (r.error) throw new Error(r.error.message); return r.data }
+export const verConvitePublico = async (codigo: string) => (ok(await sb.rpc('ver_convite', { codigo })) as { grupo: string; pessoas: number }[])[0] ?? null
 const eu = async () => { const { data } = await sb.auth.getSession(); if (!data.session) throw new Error('Entre na sua conta'); return data.session.user.id }
 // o banco entrega no máximo 1000 linhas por vez
 const ORDEM: Record<string, string[]> = { membros: ['grupo_id', 'user_id'], convites: ['grupo_id'], receita_grupos: ['receita_id', 'grupo_id'], guardadas: ['receita_id'], segredos: ['receita_id'], curtidas: ['feito_id', 'user_id'], bloqueios: ['alvo'] }
@@ -80,7 +81,7 @@ export const nuvem: Acoes = {
   },
   guardar: async (k, sim) => { ok(sim ? await sb.from('guardadas').insert({ receita_id: k }) : await sb.from('guardadas').delete().eq('receita_id', k)) },
   criarGrupo: async nome => ok(await sb.rpc('criar_grupo', { nome })) as string,
-  verConvite: async codigo => (ok(await sb.rpc('ver_convite', { codigo })) as { grupo: string; pessoas: number }[])[0] ?? null,
+  verConvite: verConvitePublico,
   entrar: async codigo => ok(await sb.rpc('entrar_no_grupo', { codigo })) as string,
   trocarConvite: async grupo => { ok(await sb.rpc('trocar_convite', { grupo })) },
   sairDoGrupo: async (g, u) => { ok(await sb.from('membros').delete().eq('grupo_id', g).eq('user_id', u ?? (await eu()))) },

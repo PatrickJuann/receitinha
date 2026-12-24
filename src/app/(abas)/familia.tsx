@@ -14,13 +14,14 @@ const ABAS = [['feed', 'Feed'], ['juntos', 'Juntos'], ['receitas', 'Receitas']] 
 export default function Familia() {
   const { e, grupo, escolherGrupo } = useLoja(), { width } = useWindowDimensions(), [aba, setAba] = useState<(typeof ABAS)[number][0]>('feed'), [ate, setAte] = useState(15), topo = useTopo(), [agora] = useState(() => Date.now()), g = e.grupos.find(x => x.id === grupo)
   if (!g) return (
-    <Tela bg={C.amarelo} dentro={{ paddingTop: topo + 20 }}><Prato n="feijao" s={220} style={{ alignSelf: 'center' }} /><Titulo s={38}>Chame a família para a cozinha</Titulo><T s={17}>Crie um grupo e mande o convite, ou entre com o código que alguém te passou.</T><View style={{ marginTop: 'auto', gap: 10 }}><Botao t="Criar um grupo" onPress={() => router.push('/grupo')} /><Botao t="Tenho um código" bg="#fff" fg={C.tinta} borda onPress={() => router.push('/grupo?codigo=1')} /></View></Tela>
+    <Tela bg={C.amarelo} dentro={{ paddingTop: topo + 20 }}><Prato n="feijao" s={220} style={{ alignSelf: 'center' }} /><Titulo s={38}>Chame a família para a cozinha</Titulo><T s={17}>Crie um grupo e mande o convite, ou toque no link que alguém te mandou.</T><View style={{ marginTop: 'auto', gap: 10 }}><Botao t="Criar um grupo" onPress={() => router.push('/grupo')} /><Botao t="Tenho um convite" bg="#fff" fg={C.tinta} borda onPress={() => router.push('/grupo?codigo=1')} /></View></Tela>
   )
   const ms = membrosDe(e, g.id), p = panelaAtual(e, g.id), vez = vezDaPanela(e, g.id), fez = p ? new Set(e.feitos.filter(f => f.panela_id === p.id).map(f => f.quem)).size : 0
   const rp = e.receitas.find(r => r.id === p?.receita_id), en = e.encontros.filter(x => x.grupo_id === g.id && new Date(x.quando).getTime() > agora - 12 * 3600e3).sort((a, b) => a.quando.localeCompare(b.quando))[0]
   const faltam = en ? e.pratos.filter(x => x.encontro_id === en.id && !x.quem).length : 0, abertos = e.pedidos.filter(x => x.grupo_id === g.id && !x.respondido_em)
   const feed = feedDoGrupo(e, g.id), rs = receitasDoGrupo(e, g.id), cols = width >= 700 ? 4 : 2, lado = (width - 40 - 14 * (cols - 1)) / cols
   const carta = (ic: Icone, t: string, s: string, bg: string, fg: string, vai: () => void) => <Toque papel="link" rotulo={`${t}. ${s}`} onPress={vai} style={{ flex: 1, borderRadius: 20, backgroundColor: bg, padding: 14, gap: 4, minHeight: 112 }}><Ic n={ic} s={26} c={fg} /><View style={{ marginTop: 'auto' }}><T w={700} c={fg} style={{ lineHeight: 20 }} n={2}>{t}</T><T s={14} c={fg}>{s}</T></View></Toque>
+  const levar = <Toque papel="link" rotulo="Compartilhar uma receita com o grupo" onPress={() => router.push('/trazer')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderRadius: 18, paddingHorizontal: 12, backgroundColor: C.ceu }}><View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.azul, alignItems: 'center', justifyContent: 'center' }}><Ic n="book" s={22} c="#fff" /></View><T style={{ flex: 1 }}>Compartilhar uma receita</T><Ic n="plus" c={C.azul} /></Toque>
   return (
     <Tela topo={
       <View style={{ backgroundColor: C.vermelho, paddingTop: topo, gap: 14 }}>
@@ -31,6 +32,7 @@ export default function Familia() {
       </View>}>
       {aba === 'feed' ? <>
         <Toque papel="link" rotulo="Mostrar o que você cozinhou" onPress={() => router.push('/mostrar')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderRadius: 18, paddingHorizontal: 12, backgroundColor: C.cinza }}><Rosto a={pessoa(e, e.eu).avatar} s={40} /><T style={{ flex: 1 }}>O que saiu do forno hoje?</T><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.vermelho, alignItems: 'center', justifyContent: 'center' }}><Ic n="cam" c="#fff" /></View></Toque>
+        {levar}
         {feed.length ? feed.slice(0, ate).map(x => <View key={x.tipo === 'feito' ? x.feito.id : 'r' + x.receita.id} style={{ borderTopWidth: 1, borderColor: C.linha, paddingTop: 12 }}>{x.tipo === 'feito' ? <Post f={x.feito} /> : <PostReceita r={x.receita} quando={x.quando} />}</View>) : <T>Ninguém mostrou nada ainda. Cozinhou? Poste a foto e conte para a família.</T>}
         {feed.length > ate ? <Botao t="Ver mais" bg={C.cinza} fg={C.tinta} onPress={() => setAte(ate + 15)} /> : null}
       </> : aba === 'juntos' ? <>
@@ -43,6 +45,7 @@ export default function Familia() {
         {carta('mic', 'Pede pra vó', abertos.length ? (abertos.length === 1 ? '1 receita por contar' : `${abertos.length} receitas por contar`) : 'Pedir uma receita', C.rosa, C.tinta, () => router.push('/pedidos'))}
       </View>
       </> : <>
+        {levar}
         {rs.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 18 }}>{rs.map(r => <CartaReceita key={r.id} r={r} lado={lado} />)}</View> : <T>Compartilhe a primeira receita com o grupo.</T>}
       <Toque papel="link" rotulo="Montar o livro da família" onPress={() => router.push('/impresso')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderTopWidth: 1, borderColor: C.linha }}><Ic n="book" c={C.azul} /><T w={700} style={{ flex: 1 }}>Montar o livro da família</T><Ic n="next" s={20} /></Toque>
       </>}

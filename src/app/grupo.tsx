@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { membrosDe, pessoa, souAdmin } from '../dados/contas'
+import { codigoDoConvite, membrosDe, pessoa, souAdmin } from '../dados/contas'
 import { useLoja } from '../dados/loja'
 import { Rosto } from '../ui/arte'
 import { avisa, Botao, Campo, confirma, Redondo, Sub, T, Tela, Titulo, Toque, useTopo, Voltar } from '../ui/kit'
@@ -12,13 +12,13 @@ export default function Grupo() {
   const g = e.grupos.find(x => x.id === grupo), adm = g ? souAdmin(e, g.id) : false
   const criar = async () => { if (!nome.trim()) return avisa('Dê um nome para o grupo.'); escolherGrupo(await acoes.criarGrupo(nome.trim().slice(0, 60))); router.replace('/convite') }
   const entrar = async () => {
-    if (!cod.trim()) return avisa('Escreva o código do convite.')
-    const v = await acoes.verConvite(cod)
+    if (!cod.trim()) return avisa('Cole o link ou escreva o código do convite.')
+    const c = codigoDoConvite(cod), v = await acoes.verConvite(c)
     if (v && !(await confirma(`Entrar em ${v.grupo}?`, v.pessoas === 1 ? '1 pessoa já está no grupo.' : `${v.pessoas} pessoas já estão no grupo.`, 'Entrar'))) return
-    escolherGrupo(await acoes.entrar(cod)); router.dismissTo('/familia')
+    escolherGrupo(await acoes.entrar(c)); router.dismissTo('/familia')
   }
   const novo = <View key="n" style={{ gap: 10 }}><Sub>Criar um grupo</Sub><Campo accessibilityLabel="Nome do grupo" value={nome} onChangeText={setNome} placeholder="Ex.: Família Silva" maxLength={60} style={{ backgroundColor: C.cinza }} /><Botao t="Criar grupo" onPress={criar} /></View>
-  const entra = <View key="e" style={{ gap: 10 }}><Sub>Entrar com um código</Sub><Campo accessibilityLabel="Código do convite" value={cod} onChangeText={setCod} placeholder="10 letras e números" autoCapitalize="characters" autoCorrect={false} maxLength={14} style={{ backgroundColor: C.cinza, letterSpacing: 2 }} /><Botao t="Entrar no grupo" bg={C.azul} onPress={entrar} /></View>
+  const entra = <View key="e" style={{ gap: 10 }}><Sub>Entrar com um convite</Sub><Campo accessibilityLabel="Link ou código do convite" value={cod} onChangeText={setCod} placeholder="Cole o link ou o código" autoCapitalize="none" autoCorrect={false} maxLength={200} style={{ backgroundColor: C.cinza }} /><Botao t="Entrar no grupo" bg={C.azul} onPress={entrar} /></View>
   return (
     <Tela dentro={{ gap: 24 }} topo={<View style={{ paddingTop: topo, paddingHorizontal: 20 }}><Voltar ic="x" rotulo="Fechar" bg={C.cinza} /></View>}>
       <Titulo>Seus grupos</Titulo>

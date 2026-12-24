@@ -56,13 +56,16 @@ export const Campo = ({ style, ...p }: TextInputProps) => (
   <TextInput placeholderTextColor="#6B6A80" rows={p.multiline ? 1 : undefined} {...p} style={[{ minHeight: 52, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: C.branco, fontFamily: F[500], fontSize: 16, color: C.tinta }, p.multiline && { textAlignVertical: 'top' }, style]} />
 )
 
-export const Tela = ({ bg = C.branco, topo, pe, children, rola = true, dentro, rolagem }: { rolagem?: Ref<ComponentRef<typeof ScrollView>>; bg?: string; topo?: ReactNode; pe?: ReactNode; children?: ReactNode; rola?: boolean; dentro?: StyleProp<ViewStyle> }) => {
+type Rolagem = { y: number; max: number; topo: number; alto: number }
+const medidor = () => { const c = { y: 0, topo: 0, alto: 0, todo: 0 }; return (n: Partial<typeof c>, f: (r: Rolagem) => void) => { Object.assign(c, n); f({ y: c.y, topo: c.topo, alto: c.alto, max: Math.max(0, c.todo - c.alto) }) } }
+export const Tela = ({ bg = C.branco, topo, pe, children, rola = true, dentro, rolagem, parada, aoRolar }: { parada?: boolean; aoRolar?: (r: Rolagem) => void; rolagem?: Ref<ComponentRef<typeof ScrollView>>; bg?: string; topo?: ReactNode; pe?: ReactNode; children?: ReactNode; rola?: boolean; dentro?: StyleProp<ViewStyle> }) => {
   const m = useSafeAreaInsets()
+  const caixa = useRef<ComponentRef<typeof View>>(null), [medir] = useState(medidor), mede = aoRolar && ((n: Parameters<typeof medir>[0]) => medir(n, aoRolar))
   const corpo: StyleProp<ViewStyle> = [{ padding: 20, gap: 14, flexGrow: 1, paddingBottom: pe ? 20 : 24 + m.bottom }, dentro]
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: bg }}>
       {topo}
-      {rola ? <ScrollView ref={rolagem} style={{ flex: 1 }} contentContainerStyle={corpo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView> : <View style={[{ flex: 1 }, corpo]}>{children}</View>}
+      {rola ? <View ref={caixa} collapsable={false} style={{ flex: 1 }} onLayout={mede && (ev => { mede({ alto: ev.nativeEvent.layout.height }); caixa.current?.measureInWindow((_x, y) => mede({ topo: y })) })}><ScrollView ref={rolagem} scrollEnabled={!parada} scrollEventThrottle={16} onScroll={mede && (ev => mede({ y: ev.nativeEvent.contentOffset.y }))} onContentSizeChange={mede && ((_w, h) => mede({ todo: h }))} style={{ flex: 1 }} contentContainerStyle={corpo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView></View> : <View style={[{ flex: 1 }, corpo]}>{children}</View>}
       {pe ? <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 + m.bottom, gap: 10, borderTopWidth: bg === C.branco ? 1 : 0, borderTopColor: C.linha }}>{pe}</View> : null}
     </KeyboardAvoidingView>
   )

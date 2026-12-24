@@ -9,12 +9,12 @@ import { avisa, Redondo, T, Titulo, Toque, useTopo } from '../../ui/kit'
 import { C, F } from '../../ui/tema'
 
 const semAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-const ABAS = [['todas', 'Todas'], ['doce', 'Doces'], ['salgado', 'Salgados'], ['vo', 'Da vó']] as const
+const ABAS = [['todas', 'Todas'], ['doce', 'Doces'], ['salgado', 'Salgados']] as const
 export default function Livro() {
   const { e, semRede, recarregar } = useLoja(), topo = useTopo(), { width } = useWindowDimensions()
   const [aba, setAba] = useState<string>('todas'), [q, setQ] = useState(''), [puxando, setPuxando] = useState(false)
   const eu = pessoa(e, e.eu), cols = width >= 700 ? 4 : 2, lado = (width - 40 - 14 * (cols - 1)) / cols, livro = meuLivro(e), b = semAcento(q.trim())
-  const lista = livro.filter(r => (aba === 'todas' || (aba === 'vo' ? r.da_vo : r.categoria === aba)) && (!b || semAcento([r.titulo, de(e, r), ...ingredientes(e, r).map(i => i.n)].join(' ')).includes(b)))
+  const lista = livro.filter(r => (aba === 'todas' || r.categoria === aba) && (!b || semAcento([r.titulo, de(e, r), ...ingredientes(e, r).map(i => i.n)].join(' ')).includes(b)))
   return (
     <View style={{ flex: 1, backgroundColor: C.branco }}>
       <View style={{ backgroundColor: C.azul, paddingTop: topo, paddingHorizontal: 20, gap: 16 }}>

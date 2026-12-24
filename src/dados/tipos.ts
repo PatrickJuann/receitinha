@@ -1,4 +1,4 @@
-export type Avatar = { fundo: string; pele: string; cabelo: string; corte: 'short' | 'long' | 'curly' | 'bun' | 'bald'; roupa: string }
+export type Avatar = { fundo: string; pele: string; cabelo: string; corte: string; roupa: string; estampa?: string; enfeite?: string; barba?: string }
 export type Perfil = { id: string; nome: string; avatar: Partial<Avatar> }
 export type Grupo = { id: string; nome: string; criado_por: string | null; criado_em: string }
 export type Membro = { grupo_id: string; user_id: string; papel: 'admin' | 'membro'; entrou_em: string }
@@ -37,7 +37,7 @@ export interface Acoes {
   salvarPerfil(p: { nome: string; avatar: Partial<Avatar> }): Promise<void>
   salvarReceita(r: DadosReceita, id?: string): Promise<string>
   apagarReceita(id: string): Promise<void>
-  compartilhar(id: string, grupos: string[], segredo: { indice: number; grupo: string } | null, publica: boolean): Promise<void>
+  compartilhar(id: string, grupos: string[], segredo: { indice: number; grupo: string | null } | null, publica: boolean): Promise<void>
   guardar(id: string, sim: boolean): Promise<void>
   criarGrupo(nome: string): Promise<string>
   verConvite(codigo: string): Promise<{ grupo: string; pessoas: number } | null>
