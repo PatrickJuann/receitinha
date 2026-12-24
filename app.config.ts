@@ -1,0 +1,21 @@
+import type { ExpoConfig } from 'expo/config'
+
+// O identificador não muda mais depois do primeiro envio às lojas
+const NOME = 'Receitinha', ID = process.env.APP_ID ?? 'com.patrickjuann.receitinha'
+const iosId = process.env.EXPO_PUBLIC_GOOGLE_IOS_ID
+
+const config: ExpoConfig = {
+  name: NOME, slug: 'receitinha', scheme: 'receitinha', version: '1.0.0', orientation: 'portrait', icon: './assets/icon.png', userInterfaceStyle: 'light',
+  ios: { bundleIdentifier: ID, supportsTablet: true, usesAppleSignIn: true, infoPlist: { ITSAppUsesNonExemptEncryption: false, CFBundleDevelopmentRegion: 'pt-BR' } },
+  android: { package: ID, predictiveBackGestureEnabled: false, adaptiveIcon: { backgroundColor: '#FFCF40', foregroundImage: './assets/android-icon-foreground.png' } },
+  web: { favicon: './assets/favicon.png', bundler: 'metro', output: 'single' },
+  plugins: [
+    ['expo-router', { asyncRoutes: false }], 'expo-font', 'expo-apple-authentication', 'expo-image', 'expo-sharing',
+    ['expo-splash-screen', { image: './assets/splash.png', imageWidth: 200, backgroundColor: '#FFCF40' }],
+    ['expo-image-picker', { cameraPermission: 'O app usa a câmera para fotografar o caderno de receitas e os pratos que você fez.', photosPermission: 'O app abre a galeria para você escolher a foto de uma receita ou de um prato.', microphonePermission: false }],
+    ['expo-audio', { microphonePermission: 'O app usa o microfone para gravar a voz de quem conta a receita.' }],
+    ...(iosId ? [['@react-native-google-signin/google-signin', { iosUrlScheme: iosId.split('.').reverse().join('.') }] as [string, object]] : []),
+  ],
+  experiments: { typedRoutes: false },
+}
+export default config

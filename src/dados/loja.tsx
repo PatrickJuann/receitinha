@@ -1,0 +1,80 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AppState } from 'react-native'
+import { demo } from './demo'
+import { sairDaConta } from './entrar'
+import { nuvem, sb, temNuvem } from './nuvem'
+import type { Acoes, Estado, Lida } from './tipos'
+
+type Modo = 'abrindo' | 'fora' | 'demo' | 'conta'
+export type Rascunho = { lida?: Lida; caderno?: string | null; pedido_id?: string | null; de_quem?: string; exemplo?: boolean }
+type Loja = {
+  modo: Modo; e: Estado; acoes: Acoes; semRede: boolean; grupo: string | null; escolherGrupo(g: string): void
+  recarregar(): Promise<void>; experimentar(): Promise<void>; sair(): Promise<void>; rascunho: Rascunho | null; porRascunho(r: Rascunho | null): void
+}
+const vazio: Estado = { eu: '', perfis: [], grupos: [], membros: [], convites: [], receitas: [], receita_grupos: [], guardadas: [], segredos: [], panelas: [], feitos: [], curtidas: [], pedidos: [], encontros: [], pratos: [] }
+const Ctx = createContext<Loja>(null as never)
+export const useLoja = () => useContext(Ctx)
+const SEM_RECARGA = new Set(['carregar', 'url', 'enviar', 'ler', 'verConvite', 'apagarConta'])
+const MODO = 'modo', GRUPO = 'grupo', COPIA = 'copia-'
+
+export const LojaProvider = ({ children }: { children: ReactNode }) => {
+  const [modo, setModo] = useState<Modo>('abrindo'), [e, setE] = useState(vazio), [grupo, setGrupo] = useState<string | null>(null), [semRede, setSemRede] = useState(false)
+  const [rascunho, porRascunho] = useState<Rascunho | null>(null), modoRef = useRef<Modo>('abrindo'), vez = useRef(0)
+  const vai = (m: Modo) => { modoRef.current = m; setModo(m) }
+
+  const recarregar = useCallback(async () => {
+    const m = modoRef.current, n = ++vez.current
+    if (m !== 'demo' && m !== 'conta') return
+    const novo = await (m === 'demo' ? demo : nuvem).carregar()
+    if (n !== vez.current || modoRef.current !== m) return
+    setE(novo); setSemRede(false)
+    // cópia no aparelho para abrir as receitas sem internet
+    if (m === 'conta') AsyncStorage.setItem(COPIA + novo.eu, JSON.stringify(novo)).catch(() => {})
+  }, [])
+
+  const abrirConta = useCallback(async (id: string) => {
+    vai('conta')
+    const c = await AsyncStorage.getItem(COPIA + id).catch(() => null)
+    if (c) setE(JSON.parse(c))
+    try { await recarregar() } catch { setSemRede(true) }
+  }, [recarregar])
+
+  useEffect(() => {
+    AsyncStorage.getItem(GRUPO).then(g => g && setGrupo(g)).catch(() => {})
+    let fim = () => {}
+    ;(async () => {
+      const conta = temNuvem ? (await sb.auth.getSession()).data.session : null
+      if (conta) await abrirConta(conta.user.id)
+      else if ((await AsyncStorage.getItem(MODO)) === 'demo') { vai('demo'); await recarregar() }
+      else vai('fora')
+      if (!temNuvem) return
+      const { data } = sb.auth.onAuthStateChange((ev, s) => {
+        // fora do aviso, porque chamar o banco aqui dentro trava o login
+        if (ev === 'SIGNED_IN' && s && modoRef.current !== 'conta') setTimeout(() => abrirConta(s.user.id), 0)
+        if (ev === 'SIGNED_OUT' && modoRef.current === 'conta') { vai('fora'); setE(vazio) }
+      })
+      fim = () => data.subscription.unsubscribe()
+    })().catch(() => vai('fora'))
+    const s = AppState.addEventListener('change', a => { if (a === 'active' && modoRef.current === 'conta') recarregar().catch(() => setSemRede(true)) })
+    return () => { fim(); s.remove() }
+  }, [abrirConta, recarregar])
+
+  // toda ação que muda algo recarrega o livro em seguida
+  const acoes = useMemo(() => {
+    const base = modo === 'conta' ? nuvem : demo
+    return new Proxy(base, { get: (o, k: string) => { const f = (o as any)[k]; return typeof f !== 'function' || SEM_RECARGA.has(k) ? f : async (...a: unknown[]) => { const r = await f(...a); await recarregar().catch(() => setSemRede(true)); return r } } })
+  }, [modo, recarregar])
+
+  const valor = useMemo<Loja>(() => ({
+    modo, e, acoes, semRede, rascunho, porRascunho, recarregar,
+    grupo: e.grupos.some(g => g.id === grupo) ? grupo : (e.grupos[0]?.id ?? null),
+    escolherGrupo: g => { setGrupo(g); AsyncStorage.setItem(GRUPO, g).catch(() => {}) },
+    experimentar: async () => { await AsyncStorage.setItem(MODO, 'demo'); vai('demo'); await recarregar() },
+    sair: async () => {
+      if (modoRef.current === 'conta') { await AsyncStorage.removeItem(COPIA + e.eu); await sairDaConta() }
+      await AsyncStorage.removeItem(MODO); vai('fora'); setE(vazio)
+    },
+  }), [modo, e, acoes, semRede, rascunho, grupo, recarregar])
+  return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
+}
