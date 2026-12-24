@@ -64,8 +64,7 @@ export default {
       const claude = new Anthropic({ timeout: 110_000, maxRetries: 1 })
       const mensagens: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: conteudo }]
       const pede = () => claude.beta.messages.parse({
-        model: 'claude-opus-5-6', max_tokens: 16_000, system: PEDIDO, messages: mensagens,
-        betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+        model: 'claude-haiku-5-5', max_tokens: 16_000, system: PEDIDO, messages: mensagens,
         output_config: { effort: link ? 'low' : 'medium', format: zodOutputFormat(Lida) },
         ...(link ? { tools: [{ type: 'web_fetch_20260318' as const, name: 'web_fetch' as const, max_uses: 2, max_content_tokens: 40_000 }] } : {}),
       })
