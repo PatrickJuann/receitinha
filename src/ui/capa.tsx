@@ -18,7 +18,7 @@ export const EscolheCapa = ({ arte, cor, categoria, onArte, onCor }: { arte: str
         <View style={{ flexDirection: 'column', gap: 10 }}>{[0, 1].map(l => <View key={l} style={{ flexDirection: 'row', gap: 10 }}>{(Object.entries(nomesDosPratos) as [Arte, [string, string]][]).filter(([, [, g]]) => g === grupo).filter((_, i) => i % 2 === l).map(([k, [nome]]) => (
           <Toque key={k} papel="radio" rotulo={nome} ligado={arte === k} onPress={() => onArte(k)} style={{ width: 98, alignItems: 'center', gap: 4 }}>
             <View style={{ width: 98, height: 98, borderRadius: 18, backgroundColor: fundos[cor] ?? C.rosa, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: arte === k ? C.tinta : 'transparent' }}><Prato n={k} s={80} /></View>
-            <T s={13} w={arte === k ? 700 : 500} n={1}>{nome}</T>
+            <T s={13} w={arte === k ? 700 : 500} n={2} style={{ textAlign: 'center', lineHeight: 16, minHeight: 32 }}>{nome}</T>
           </Toque>))}</View>)}</View>
       </ScrollView>
     </View>
