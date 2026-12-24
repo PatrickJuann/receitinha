@@ -16,6 +16,7 @@ const config: ExpoConfig = {
     ['expo-audio', { microphonePermission: 'O app usa o microfone para gravar a voz de quem conta a receita.' }],
     ...(iosId ? [['@react-native-google-signin/google-signin', { iosUrlScheme: iosId.split('.').reverse().join('.') }] as [string, object]] : []),
   ],
+  extra: { eas: { projectId: 'f5c29628-081a-484c-85ab-6dacb5b3d281' } },
   experiments: { typedRoutes: false },
 }
 export default config
