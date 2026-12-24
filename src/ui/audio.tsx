@@ -1,7 +1,7 @@
-import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, useAudioRecorderState } from 'expo-audio'
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio'
 import { View } from 'react-native'
 import { relogio } from '../dados/contas'
-import { avisa, Botao, Redondo, T, useUrl } from './kit'
+import { Redondo, T, useUrl } from './kit'
 import { C } from './tema'
 
 const ONDAS = [10, 18, 28, 16, 34, 24, 12, 30, 38, 22, 14, 26, 36, 18, 10, 24, 32, 20, 28, 14, 22, 34, 16, 10]
@@ -21,17 +21,4 @@ export const Audio = ({ caminho, segundos, local }: { caminho?: string; segundos
       <T s={15} w={700}>{relogio(Math.round(s.playing || s.currentTime ? s.currentTime : total))}</T>
     </View>
   )
-}
-export type Gravado = { uri: string; segundos: number }
-export const Gravador = ({ valor, muda }: { valor: Gravado | null; muda: (g: Gravado | null) => void }) => {
-  const g = useAudioRecorder(RecordingPresets.HIGH_QUALITY), s = useAudioRecorderState(g, 300), seg = Math.round((s.durationMillis ?? 0) / 1000)
-  const comeca = async () => {
-    const ok = await requestRecordingPermissionsAsync()
-    if (!ok.granted) return avisa('Libere o microfone nos ajustes do celular para gravar.')
-    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true })
-    await g.prepareToRecordAsync(); g.record({ forDuration: 600 })
-  }
-  const para = async () => { const t = Math.round((g.getStatus().durationMillis ?? 0) / 1000); await g.stop(); await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }); if (g.uri) muda({ uri: g.uri, segundos: t }) }
-  if (valor) return <View style={{ gap: 8 }}><Audio local={valor.uri} segundos={valor.segundos} /><Botao t="Gravar de novo" bg={C.cinza} fg={C.tinta} onPress={() => muda(null)} /></View>
-  return s.isRecording ? <Botao t={`Parar, ${relogio(seg)}`} ic="stop" bg={C.tinta} onPress={para} /> : <Botao t="Gravar a voz" ic="mic" onPress={comeca} />
 }

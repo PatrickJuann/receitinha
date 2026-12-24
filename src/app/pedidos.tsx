@@ -10,7 +10,7 @@ import { C } from '../ui/tema'
 
 const recado = (nome: string, texto: string) => `${nome}, quero aprender a sua receita: ${texto}. Abre o Receitinha e toca em "Falar a receita". É só contar, o app escreve sozinho.`
 export default function Pedidos() {
-  const { e, grupo, acoes, porRascunho } = useLoja(), topo = useTopo(), [t, setT] = useState(''), [para, setPara] = useState<string | null>(null), [foi, setFoi] = useState<{ nome: string; texto: string } | null>(null)
+  const { e, grupo, acoes, porRascunho } = useLoja(), topo = useTopo(), [t, setT] = useState(''), [para, setPara] = useState<string | null>(null), [foi, setFoi] = useState<{ nome: string; texto: string; avisou: boolean } | null>(null)
   const topoDaTela = <View style={{ paddingTop: topo, paddingHorizontal: 20 }}><Voltar /></View>
   if (!grupo) return <Tela bg={C.rosa} topo={topoDaTela}><Titulo>Pedir uma receita</Titulo><T s={17}>Para pedir uma receita a alguém, primeiro crie o grupo da família.</T><Botao t="Criar um grupo" onPress={() => router.replace('/grupo')} /></Tela>
   const ms = membrosDe(e, grupo).filter(m => m.user_id !== e.eu), ps = e.pedidos.filter(p => p.grupo_id === grupo && p.de === e.eu).sort((a, b) => b.criado_em.localeCompare(a.criado_em)), nome = para ? pessoa(e, para).nome : ''
@@ -18,11 +18,11 @@ export default function Pedidos() {
     if (!para) return avisa('Escolha quem faz a receita.')
     const texto = t.trim().slice(0, 300)
     if (!texto) return avisa('Escreva qual receita você quer.')
-    await acoes.pedir({ grupo_id: grupo, para, para_nome: nome.slice(0, 60), texto }); setFoi({ nome, texto }); setT(''); setPara(null)
+    const avisou = await acoes.pedir({ grupo_id: grupo, para, para_nome: nome.slice(0, 60), texto }); setFoi({ nome, texto, avisou }); setT(''); setPara(null)
   }
   if (foi) return (
     <Tela bg={C.rosa} topo={topoDaTela} pe={<><Botao t="Avisar no WhatsApp" ic="chat" bg={C.verde} onPress={() => zap(recado(foi.nome, foi.texto))} /><Botao t="Agora não" bg={C.rosa} fg={C.tinta} onPress={() => setFoi(null)} /></>}>
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14 }}><Prato n="panela" s={200} /><Titulo style={{ textAlign: 'center' }}>Pedido enviado</Titulo><T s={18} style={{ textAlign: 'center' }}>{foi.nome} vai ver o pedido ao abrir o app. Quando contar a receita, ela aparece pronta aqui para você.</T></View>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14 }}><Prato n="panela" s={200} /><Titulo style={{ textAlign: 'center' }}>Pedido enviado</Titulo><T s={18} style={{ textAlign: 'center' }}>{foi.nome} {foi.avisou ? 'recebeu uma notificação no celular.' : 'vai ver o pedido ao abrir o app.'} Quando contar a receita, ela aparece pronta aqui para você.</T></View>
     </Tela>
   )
   const meu = (p: Pedido) => {

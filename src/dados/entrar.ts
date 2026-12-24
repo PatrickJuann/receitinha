@@ -1,4 +1,5 @@
 // Login nativo com Google e Apple
+import { desligarAvisos } from './avisos'
 import * as Crypto from 'expo-crypto'
 import { Platform } from 'react-native'
 import { sb } from './nuvem'
@@ -38,6 +39,7 @@ export const entrarComApple = async () => {
   }
 }
 export const sairDaConta = async () => {
+  await desligarAvisos()
   if (temGoogle) try { await (require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin')).GoogleSignin.signOut() } catch {}
   await sb.auth.signOut({ scope: 'local' })
 }

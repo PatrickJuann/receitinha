@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { useAvisos } from '../dados/avisos'
 import { pegaConvite } from '../dados/convite'
 import { LojaProvider, useLoja } from '../dados/loja'
 import { Avisos } from '../ui/kit'
@@ -14,7 +15,8 @@ import { Avisos } from '../ui/kit'
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
 const Rotas = () => {
-  const { modo } = useLoja(), dentro = modo === 'demo' || modo === 'conta'
+  const { modo, recarregar } = useLoja(), dentro = modo === 'demo' || modo === 'conta'
+  useAvisos(modo === 'conta', recarregar)
   useEffect(() => { if (modo !== 'abrindo') SplashScreen.hideAsync().catch(() => {}) }, [modo])
   // quem tocou no convite antes de entrar na conta volta para ele logo depois
   useEffect(() => { if (modo === 'conta') pegaConvite().then(c => c && router.push(`/c/${c}`)) }, [modo])

@@ -54,7 +54,8 @@ export interface Acoes {
   perfilDe(quem: string): Promise<Vitrine | null>
   bloquear(quem: string, sim: boolean): Promise<void>
   denunciar(tipo: 'receita' | 'feito' | 'comentario' | 'pessoa', alvo: string): Promise<void>
-  pedir(p: { grupo_id: string; para: string | null; para_nome: string; texto: string }): Promise<void>
+  // devolve se a notificação saiu para o celular da pessoa
+  pedir(p: { grupo_id: string; para: string | null; para_nome: string; texto: string }): Promise<boolean>
   responder(id: string, r: { audio: string | null; segundos: number | null; texto: string }): Promise<void>
   apagarPedido(id: string): Promise<void>
   criarEncontro(e: { grupo_id: string; titulo: string; quando: string; onde: string; pessoas: number }): Promise<string>
@@ -65,6 +66,6 @@ export interface Acoes {
   levar(id: string, sim: boolean): Promise<void>
   enviar(balde: 'fotos' | 'audios', uri: string): Promise<string>
   url(balde: 'fotos' | 'audios', caminho: string): Promise<string>
-  ler(o: { foto: string } | { link: string } | { texto: string }): Promise<Lida>
+  ler(o: { foto: string } | { link: string } | { texto: string; fala?: boolean }): Promise<Lida>
   apagarConta(): Promise<void>
 }

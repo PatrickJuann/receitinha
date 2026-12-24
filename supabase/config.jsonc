@@ -8,7 +8,8 @@
   // quem confere a sessão da pessoa é o withSupabase, dentro de cada função
   "functions": {
     "ler-receita": { "verify_jwt": false },
-    "apagar-conta": { "verify_jwt": false }
+    "apagar-conta": { "verify_jwt": false },
+    "avisar": { "verify_jwt": false }
   },
 
   "api": {

@@ -96,8 +96,8 @@ export const nuvem: Acoes = {
   bloquear: async (alvo, sim) => { ok(sim ? await sb.from('bloqueios').insert({ alvo }) : await sb.from('bloqueios').delete().eq('alvo', alvo)) },
   // denunciar de novo não é erro
   denunciar: async (tipo, alvo) => { const { error } = await sb.from('denuncias').insert({ tipo, alvo }); if (error && error.code !== '23505') throw new Error(error.message) },
-  pedir: async p => { ok(await sb.from('pedidos').insert(p)) },
-  responder: async (pedido, r) => { ok(await sb.rpc('responder_pedido', { pedido, audio: r.audio, segundos: r.segundos, resposta: r.texto })) },
+  pedir: async p => { const id = Crypto.randomUUID(); ok(await sb.from('pedidos').insert({ ...p, id })); return avisar(id) },
+  responder: async (pedido, r) => { ok(await sb.rpc('responder_pedido', { pedido, audio: r.audio, segundos: r.segundos, resposta: r.texto.slice(0, 4000) })); await avisar(pedido) },
   apagarPedido: async k => { ok(await sb.from('pedidos').delete().eq('id', k)) },
   criarEncontro: async e => { const k = Crypto.randomUUID(); ok(await sb.from('encontros').insert({ ...e, id: k })); return k },
   mudarPessoas: async (k, pessoas) => { ok(await sb.from('encontros').update({ pessoas }).eq('id', k)) },
@@ -117,6 +117,8 @@ export const nuvem: Acoes = {
   ler: async o => chama('ler-receita', o),
   apagarConta: async () => { await chama('apagar-conta', {}); await sb.auth.signOut({ scope: 'local' }) },
 }
+// a notificação é um extra: se ela falhar, o pedido continua valendo
+const avisar = async (pedido: string) => { try { return !!(await chama('avisar', { pedido })).avisou } catch { return false } }
 const chama = async (nome: string, corpo: object) => {
   const { data, error } = await sb.functions.invoke(nome, { body: corpo })
   if (error) { const j = await (error as { context?: Response }).context?.json?.().catch(() => null); throw new Error(j?.erro ?? 'Não deu certo agora. Tente de novo.') }

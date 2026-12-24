@@ -125,7 +125,7 @@ export const demo: Acoes = {
   perfilDe: async quem => { const e = await ler(); return vitrine(e, e.receitas.filter(r => r.dono === quem && livre(e, r))) },
   bloquear: (alvo, sim) => muda(e => { e.bloqueios = [...e.bloqueios.filter(b => b.alvo !== alvo), ...(sim ? [{ alvo }] : [])] }),
   denunciar: async () => {},
-  pedir: p => muda(e => { e.pedidos = [...e.pedidos, { ...p, id: id(), de: e.eu, audio: null, segundos: null, resposta: '', respondido_por: null, respondido_em: null, criado_em: agora() }] }),
+  pedir: p => muda(e => { e.pedidos = [...e.pedidos, { ...p, id: id(), de: e.eu, audio: null, segundos: null, resposta: '', respondido_por: null, respondido_em: null, criado_em: agora() }]; return true }),
   responder: (k, r) => muda(e => { e.pedidos = e.pedidos.map(p => (p.id === k ? { ...p, audio: r.audio, segundos: r.segundos, resposta: r.texto, respondido_por: e.eu, respondido_em: agora() } : p)) }),
   apagarPedido: k => muda(e => { e.pedidos = e.pedidos.filter(p => p.id !== k) }),
   criarEncontro: x => muda(e => { const k = id(); e.encontros = [...e.encontros, { ...x, id: k, criado_por: e.eu }]; return k }),

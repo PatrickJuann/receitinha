@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ScrollView, useWindowDimensions, View } from 'react-native'
+import { ligarAvisos } from '../../dados/avisos'
 import { dataLonga, feedDoGrupo, membrosDe, panelaAtual, pessoa, receitasDoGrupo, vezDaPanela } from '../../dados/contas'
 import { useLoja } from '../../dados/loja'
 import { Ic, Prato, Rosto } from '../../ui/arte'
@@ -13,7 +14,9 @@ import { C } from '../../ui/tema'
 
 const ABAS = [['feed', 'Feed'], ['juntos', 'Juntos'], ['receitas', 'Receitas']] as const
 export default function Familia() {
-  const { e, grupo, escolherGrupo } = useLoja(), { width } = useWindowDimensions(), [aba, setAba] = useState<(typeof ABAS)[number][0]>('feed'), [ate, setAte] = useState(15), topo = useTopo(), [agora] = useState(() => Date.now()), g = e.grupos.find(x => x.id === grupo)
+  const { e, grupo, escolherGrupo, modo } = useLoja(), { width } = useWindowDimensions(), [aba, setAba] = useState<(typeof ABAS)[number][0]>('feed'), [ate, setAte] = useState(15), topo = useTopo(), [agora] = useState(() => Date.now()), g = e.grupos.find(x => x.id === grupo)
+  // com o grupo formado, a permissão faz sentido: os avisos são dos parentes
+  useEffect(() => { if (modo === 'conta' && grupo) ligarAvisos(true) }, [modo, grupo])
   if (!g) return (
     <Tela bg={C.amarelo} dentro={{ paddingTop: topo + 20 }}><Prato n="feijao" s={220} style={{ alignSelf: 'center' }} /><Titulo s={38}>Chame a família para a cozinha</Titulo><T s={17}>Crie um grupo e mande o convite, ou toque no link que alguém te mandou.</T><View style={{ marginTop: 'auto', gap: 10 }}><Botao t="Criar um grupo" onPress={() => router.push('/grupo')} /><Botao t="Tenho um convite" bg="#fff" fg={C.tinta} borda onPress={() => router.push('/grupo?codigo=1')} /></View></Tela>
   )
