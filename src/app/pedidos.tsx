@@ -13,7 +13,7 @@ export default function Pedidos() {
   const { e, grupo, acoes, porRascunho } = useLoja(), topo = useTopo(), [t, setT] = useState(''), [para, setPara] = useState<string | null>(null), [foi, setFoi] = useState<{ nome: string; texto: string; avisou: boolean } | null>(null)
   const topoDaTela = <View style={{ paddingTop: topo, paddingHorizontal: 20 }}><Voltar /></View>
   if (!grupo) return <Tela bg={C.rosa} topo={topoDaTela}><Titulo>Pedir uma receita</Titulo><T s={17}>Para pedir uma receita a alguém, primeiro crie o grupo da família.</T><Botao t="Criar um grupo" onPress={() => router.replace('/grupo')} /></Tela>
-  const ms = membrosDe(e, grupo).filter(m => m.user_id !== e.eu), ps = e.pedidos.filter(p => p.grupo_id === grupo && p.de === e.eu).sort((a, b) => b.criado_em.localeCompare(a.criado_em)), nome = para ? pessoa(e, para).nome : ''
+  const ms = membrosDe(e, grupo).filter(m => m.user_id !== e.eu), ps = e.pedidos.filter(p => p.grupo_id === grupo && p.de === e.eu).sort((a, b) => b.criado_em.localeCompare(a.criado_em)), nome = para ? pessoa(e, para).nome : '', paraMim = e.pedidos.filter(p => p.para === e.eu && !p.respondido_em)
   const pedir = async () => {
     if (!para) return avisa('Escolha quem faz a receita.')
     const texto = t.trim().slice(0, 300)
@@ -47,6 +47,10 @@ export default function Pedidos() {
       <T s={18} w={700} style={{ marginTop: 4 }}>Qual receita?</T>
       <Campo accessibilityLabel="Qual receita" value={t} onChangeText={setT} placeholder="Ex.: Doce de abóbora" maxLength={300} />
       <Botao t={para ? `Pedir para ${nome}` : 'Pedir'} onPress={pedir} />
+      {paraMim.length ? <><Sub style={{ marginTop: 10 }}>Pediram para você</Sub>{paraMim.map(p => { const q = pessoa(e, p.de); return (
+        <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 20, padding: 12, minHeight: 80 }}>
+          <Rosto a={q.avatar} s={48} /><View style={{ flex: 1 }}><T w={700} n={2}>{p.texto}</T><T s={15}>{q.nome} pediu</T></View><Botao t="Falar" ic="mic" s={16} onPress={() => router.push(`/falar?pedido=${p.id}`)} />
+        </View>) })}</> : null}
       {ps.length ? <><Sub style={{ marginTop: 10 }}>Seus pedidos</Sub>{ps.map(meu)}</> : null}
     </Tela>
   )
