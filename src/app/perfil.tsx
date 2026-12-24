@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { pessoa } from '../dados/contas'
 import { recomecarDemo } from '../dados/demo'
+import { abrirPrivacidade, abrirTermos, desligarIA, EMAIL, falarComAGente, iaLigada, temPaginas } from '../dados/legal'
 import { useLoja } from '../dados/loja'
 import type { Avatar } from '../dados/tipos'
 import { Rosto } from '../ui/arte'
@@ -16,6 +17,8 @@ export default function PerfilTela() {
   // cada opção aparece já vestida no boneco da pessoa
   const jeitos = (t: string, k: 'corte' | 'barba' | 'enfeite' | 'estampa', l: readonly string[]) => <View style={{ gap: 8 }}><T s={15} w={700}>{t}</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{l.map((c, i) => { const on = (a[k] ?? l[0]) === c; return <Toque key={c} papel="radio" rotulo={`${t} ${i + 1}`} ligado={on} onPress={() => setA({ ...a, [k]: c })} style={{ borderRadius: 38, borderWidth: 4, borderColor: on ? C.tinta : 'transparent' }}><Rosto a={{ ...a, [k]: c }} s={62} /></Toque> })}</View></View>
   const link = (t: string, f: () => void) => <Toque rotulo={t} onPress={f} style={{ minHeight: 48, justifyContent: 'center' }}><T w={700} c={C.vermelho}>{t}</T></Toque>
+  const [ia, setIa] = useState(false)
+  useEffect(() => { if (modo === 'conta') iaLigada(e.eu).then(setIa) }, [modo, e.eu])
   const apagar = async () => {
     if (!(await confirma('Apagar a sua conta?', 'Suas receitas, fotos e áudios somem de vez, também dos grupos. Não dá para desfazer.', 'Apagar tudo'))) return
     try { await acoes.apagarConta(); await sair() } catch (x) { avisa(mensagem(x)) }
@@ -28,7 +31,8 @@ export default function PerfilTela() {
       {parte === 'cabelo' ? <>{cores('Cor do cabelo', 'cabelo', opcoes.corCabelo)}{jeitos('Cabelo', 'corte', cabelos)}</> : parte === 'rosto' ? <>{cores('Pele', 'pele', opcoes.pele)}{jeitos('Barba', 'barba', barbas)}</> : parte === 'roupa' ? <>{cores('Cor da blusa', 'roupa', opcoes.roupa)}{jeitos('Estampa', 'estampa', estampas)}</> : parte === 'enfeite' ? jeitos('Enfeite', 'enfeite', enfeites) : cores('Fundo', 'fundo', opcoes.fundo)}
       {e.bloqueios.length ? <View style={{ gap: 4 }}><T s={15} w={700}>Pessoas bloqueadas</T>{e.bloqueios.map(b => <View key={b.alvo} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}><Rosto a={pessoa(e, b.alvo).avatar} s={36} /><T style={{ flex: 1 }}>{pessoa(e, b.alvo).nome}</T><Toque rotulo={`Desbloquear ${pessoa(e, b.alvo).nome}`} onPress={() => acoes.bloquear(b.alvo, false)} style={{ minHeight: 44, justifyContent: 'center' }}><T s={15} w={700} c={C.azul}>Desbloquear</T></Toque></View>)}</View> : null}
       <View style={{ borderTopWidth: 1, borderColor: C.linha, paddingTop: 10 }}>
-        {modo === 'demo' ? <><T s={15}>Você está na família de exemplo.</T>{link('Recomeçar o exemplo do zero', async () => { await recomecarDemo(); await recarregar(); avisa('Pronto, tudo voltou ao começo.') })}{link('Sair do exemplo', sair)}</> : <>{link('Sair da conta', async () => { if (await confirma('Sair da conta?', 'Suas receitas continuam guardadas.', 'Sair')) await sair() })}{link('Apagar minha conta', apagar)}</>}
+        {modo === 'demo' ? <><T s={15}>Você está na família de exemplo.</T>{link('Recomeçar o exemplo do zero', async () => { await recomecarDemo(); await recarregar(); avisa('Pronto, tudo voltou ao começo.') })}{link('Sair do exemplo', sair)}</> : <>{ia ? link('Parar de usar a IA', async () => { await desligarIA(e.eu); setIa(false); avisa('Pronto. Se quiser usar de novo, o app pergunta antes.') }) : null}{link('Sair da conta', async () => { if (await confirma('Sair da conta?', 'Suas receitas continuam guardadas.', 'Sair')) await sair() })}{link('Apagar minha conta', apagar)}</>}
+        {temPaginas ? <>{link('Termos de uso', abrirTermos)}{link('Política de privacidade', abrirPrivacidade)}</> : null}{EMAIL ? link('Falar com a gente', falarComAGente) : null}
       </View>
     </Tela>
   )
