@@ -1,30 +1,38 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { ingredientes, membrosDe, pessoa, textoDaReceita } from '../../dados/contas'
+import { alcance, ingredientes, membrosDe, pessoa } from '../../dados/contas'
 import { useLoja } from '../../dados/loja'
+import type { Icone } from '../../ui/desenhos'
 import { Ic, Prato, Rosto, Xadrez } from '../../ui/arte'
-import { avisa, Botao, Chip, T, Tela, Titulo, Toque, useTopo, volta, Voltar, mandar } from '../../ui/kit'
+import { avisa, Botao, Chip, confirma, T, Tela, Titulo, Toque, useTopo, volta, Voltar } from '../../ui/kit'
 import { C, fundos } from '../../ui/tema'
 
+const NIVEIS: [Nivel, string, Icone][] = [['privada', 'Só eu', 'lock'], ['familia', 'Família', 'fam'], ['publica', 'Pública', 'globe']]
+type Nivel = 'privada' | 'familia' | 'publica'
 export default function Compartilhar() {
   const { id } = useLocalSearchParams<{ id: string }>(), { e, acoes } = useLoja(), topo = useTopo(), r = e.receitas.find(x => x.id === id)
   const s = e.segredos.find(x => x.receita_id === id)
   const [gs, setGs] = useState(() => e.receita_grupos.filter(x => x.receita_id === id).map(x => x.grupo_id))
   const [qual, setQual] = useState<number | null>(() => { const i = r?.ingredientes.findIndex(x => x.secreto) ?? -1; return i >= 0 ? i : null })
   const [fam, setFam] = useState(s?.grupo_id ?? null), [abre, setAbre] = useState(!!s)
-  if (!r) return null
+  const [nivel, setNivel] = useState<Nivel>(() => (r ? alcance(e, r) : 'privada'))
+  if (!r || r.dono !== e.eu) return null
   const ings = ingredientes(e, r), dono = fam ?? gs[0] ?? null
   const guardar = async () => {
     if (abre && qual === null) return avisa('Escolha qual ingrediente é segredo.')
     if (abre && !dono) return avisa('Escolha um grupo que pode saber o segredo.')
-    await acoes.compartilhar(r.id, gs, abre && qual !== null ? { indice: qual, grupo: dono! } : null); volta()
+    if (nivel === 'familia' && !gs.length) return avisa('Escolha pelo menos um grupo.')
+    if (nivel === 'publica' && !r.publica && !(await confirma('Deixar a receita pública?', 'Qualquer pessoa com conta no Receitinha vai poder ver, guardar e fazer uma versão. A foto do caderno e o ingrediente secreto continuam escondidos.', 'Deixar pública'))) return
+    await acoes.compartilhar(r.id, nivel === 'privada' ? [] : gs, abre && qual !== null ? { indice: qual, grupo: dono! } : null, nivel === 'publica'); volta()
   }
   return (
     <Tela topo={<View style={{ height: 176 + topo, backgroundColor: fundos[r.cor] ?? C.rosa, alignItems: 'center', justifyContent: 'flex-end' }}><Xadrez /><Prato n={r.arte} s={190} /><View style={{ position: 'absolute', left: 20, top: topo }}><Voltar /></View></View>}
-      pe={<><Botao t={gs.length ? 'Compartilhar' : 'Guardar só para mim'} onPress={guardar} /><Botao t="Mandar por WhatsApp ou outro app" bg="#fff" fg={C.tinta} borda onPress={() => mandar(textoDaReceita(e, { ...r, ingredientes: ings.map(({ secreto: _, ...x }, k) => (abre && k === qual ? { ...x, secreto: true } : x)) }, true))} /></>}>
-      <Titulo s={32}>Quem ganha {r.titulo}?</Titulo>
-      {e.grupos.length ? e.grupos.map(g => { const on = gs.includes(g.id), ms = membrosDe(e, g.id); return (
+      pe={<><Botao t={{ privada: 'Deixar só para mim', familia: 'Compartilhar com a família', publica: 'Deixar pública' }[nivel]} onPress={guardar} /><Botao t="Mandar no WhatsApp" ic="chat" bg={C.verde} onPress={() => router.push(`/mandar/${r.id}?segredo=${abre && qual !== null ? qual : ''}`)} /></>}>
+      <Titulo s={32}>Quem pode ver {r.titulo}?</Titulo>
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8 }}>{NIVEIS.map(([k, t, ic]) => <Toque key={k} papel="radio" rotulo={t} ligado={nivel === k} onPress={() => { setNivel(k); if (k === 'familia' && !gs.length && e.grupos.length === 1) setGs([e.grupos[0].id]) }} style={{ flex: 1, minHeight: 72, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: nivel === k ? C.azul : C.cinza }}><Ic n={ic} c={nivel === k ? '#fff' : C.tinta} /><T s={15} w={700} c={nivel === k ? '#fff' : C.tinta}>{t}</T></Toque>)}</View>
+      <T>{{ privada: 'Fica guardada no seu livro. Mais ninguém vê.', familia: 'Só quem está nos grupos que você marcar.', publica: 'Todo mundo que usa o Receitinha encontra na busca e no seu perfil. Marque os grupos se quiser que apareça no feed deles também.' }[nivel]}</T>
+      {nivel === 'privada' ? null : e.grupos.length ? e.grupos.map(g => { const on = gs.includes(g.id), ms = membrosDe(e, g.id); return (
         <Toque key={g.id} papel="checkbox" rotulo={g.nome} ligado={on} onPress={() => setGs(on ? gs.filter(x => x !== g.id) : [...gs, g.id])} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, borderBottomWidth: 1, borderColor: C.linha }}>
           <View style={{ flexDirection: 'row', width: 66 }}>{ms.slice(0, 2).map((m, i) => <Rosto key={m.user_id} a={pessoa(e, m.user_id).avatar} s={42} style={i ? { marginLeft: -18, borderWidth: 2, borderColor: '#fff' } : undefined} />)}</View>
           <View style={{ flex: 1 }}><T s={17} w={700}>{g.nome}</T><T s={14} c={C.apagado}>{ms.length === 1 ? 'Só você, por enquanto' : `${ms.length} pessoas`}</T></View>

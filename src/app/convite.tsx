@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import { membrosDe, pessoa, souAdmin } from '../dados/contas'
 import { useLoja } from '../dados/loja'
 import { Ic, Prato, Rosto, Xadrez } from '../ui/arte'
-import { avisa, Botao, confirma, T, Tela, Titulo, Toque, useTopo, Voltar, mandar } from '../ui/kit'
+import { avisa, Botao, confirma, T, Tela, Titulo, Toque, useTopo, Voltar, zap } from '../ui/kit'
 import { C } from '../ui/tema'
 
 export default function Convite() {
@@ -13,7 +13,7 @@ export default function Convite() {
   const ms = membrosDe(e, g.id).slice(0, 7), bonito = `${cod.slice(0, 5)} ${cod.slice(5)}`, n = ms.length + 1
   return (
     <Tela bg={C.amarelo} topo={<View style={{ paddingTop: topo, paddingHorizontal: 20 }}><Voltar /></View>}
-      pe={<Botao t="Convidar por WhatsApp" bg={C.tinta} onPress={async () => { await mandar(`Vem guardar as receitas da família comigo! Baixe o app Receitinha, toque em "Tenho um código" e escreva: ${bonito}`) }} />}>
+      pe={<Botao t="Convidar por WhatsApp" ic="chat" bg={C.verde} onPress={async () => { await zap(`Vem guardar as receitas da família comigo! Baixe o app Receitinha, toque em "Tenho um código" e escreva: ${bonito}`) }} />}>
       <Titulo s={38}>Põe mais um prato na mesa</Titulo>
       <View style={{ height: 300, width: 330, alignSelf: 'center' }} accessibilityLabel={`Mesa com ${ms.length} pessoas e um lugar vazio`}>
         <View style={{ position: 'absolute', left: 65, top: 50, width: 200, height: 200, borderRadius: 100, overflow: 'hidden', backgroundColor: '#fff' }}><Xadrez cor={C.vermelho} opacidade={0.42} t={28} /></View><Prato n="feijao" s={124} style={{ position: 'absolute', left: 103, top: 82 }} />

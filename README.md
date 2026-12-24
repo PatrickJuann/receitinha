@@ -32,4 +32,4 @@ A chave da IA fica nos segredos das funções do Supabase, com o nome `ANTHROPIC
 npm run tipos && npm run lint && npm run testes
 ```
 
-As regras do banco rodam num Postgres local, com o endereço dele em `PG`: `sh testes/preparar.sh NOME_DO_BANCO`, depois `node testes/regras.mjs` e `node testes/dinamicas.mjs`.
+As regras do banco rodam num Postgres local, com o endereço dele em `PG`: `sh testes/preparar.sh NOME_DO_BANCO`, depois `node testes/regras.mjs`, `node testes/dinamicas.mjs` e `node testes/publicas.mjs`.

@@ -4,13 +4,13 @@ import * as Crypto from 'expo-crypto'
 import { lerIngrediente, lerPasso } from './contas'
 import type { Acoes, Estado, Receita } from './tipos'
 
-const CHAVE = 'demo-v1', id = () => Crypto.randomUUID(), agora = () => new Date().toISOString()
+const CHAVE = 'demo-v2', id = () => Crypto.randomUUID(), agora = () => new Date().toISOString()
 const dia = (n: number, h = 12, m = 30) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, m, 0, 0); return d.toISOString() }
 const av = (fundo: string, pele: string, cabelo: string, corte: 'short' | 'long' | 'curly' | 'bun' | 'bald', roupa: string) => ({ fundo, pele, cabelo, corte, roupa })
 const semente = (): Estado => {
   const r = (i: string, dono: string, titulo: string, o: Partial<Receita> & { ing: string[]; pas: string[] }): Receita => {
     const { ing, pas, ...resto } = o
-    return { id: i, dono, titulo, categoria: 'salgado', de_quem: '', da_vo: false, rendimento: 6, unidade: 'porções', minutos: 60, dica: '', arte: 'panela', cor: 'rosa', foto: null, caderno: null, origem_id: null, raiz_id: i, mudanca: '', pedido_id: null, criado_em: dia(-30), mudou_em: dia(-30), ingredientes: ing.map(lerIngrediente), passos: pas.map(lerPasso), ...resto }
+    return { id: i, dono, titulo, categoria: 'salgado', de_quem: '', da_vo: false, rendimento: 6, unidade: 'porções', minutos: 60, dica: '', arte: 'panela', cor: 'rosa', foto: null, caderno: null, origem_id: null, raiz_id: i, mudanca: '', pedido_id: null, publica: false, criado_em: dia(-30), mudou_em: dia(-30), ingredientes: ing.map(lerIngrediente), passos: pas.map(lerPasso), ...resto }
   }
   const bolo = ['3 cenouras médias', '4 ovos', '1 xícara de óleo', '2 xícaras de açúcar', '2 1/2 xícaras de farinha de trigo', '1 colher de sopa de fermento']
   const fazBolo = ['Ligue o forno: Aqueça a 180 °C. Unte uma forma média com óleo e farinha.', 'Bata tudo: No liquidificador, bata a cenoura picada, os ovos e o óleo por 3 minutos.', 'Misture à mão: Passe para uma tigela. Junte açúcar, farinha e, por último, o fermento.', 'Asse o bolo: Leve ao forno por 40 minutos. Espete um palito: saiu seco, está pronto.', 'Cubra: Derreta manteiga, chocolate e açúcar com um pouco de leite. Despeje no bolo quente.']
@@ -24,21 +24,30 @@ const semente = (): Estado => {
     r('lasanha', 'celia', 'Lasanha da Célia', { arte: 'lasanha', cor: 'ceu', minutos: 80, ing: ['500 g de massa de lasanha', '500 g de carne moída', '2 latas de molho de tomate', '300 g de queijo', '1 cebola'], pas: ['Molho: Refogue a cebola e a carne, junte o tomate e cozinhe por 20 minutos.', 'Monte: Camadas de molho, massa e queijo.', 'Asse: Forno a 200 °C por 35 minutos.'], criado_em: dia(-25) }),
     r('brig', 'ana', 'Brigadeiro', { categoria: 'doce', arte: 'brig', cor: 'rosa', rendimento: 25, unidade: 'docinhos', minutos: 25, ing: ['1 lata de leite condensado', '3 colheres de sopa de chocolate em pó', '1 colher de sopa de manteiga', 'Granulado a gosto'], pas: ['Mexa: Tudo na panela, em fogo baixo, por 10 minutos, até desgrudar do fundo.', 'Enrole: Deixe esfriar, enrole com manteiga na mão e passe no granulado.'], criado_em: dia(-10) }),
   ]
+  for (const x of receitas) x.publica = ['bolo', 'brig', 'lasanha'].includes(x.id)
+  // de gente que não é do grupo: aparecem só na busca e no perfil
+  const deFora = [
+    r('moqueca', 'marta', 'Moqueca de banana-da-terra', { publica: true, arte: 'feijao', cor: 'amarelo', rendimento: 4, minutos: 40, dica: 'Banana bem madura desmancha. Escolha as firmes.', ing: ['4 bananas-da-terra', '1 vidro de leite de coco', '2 tomates', '1 pimentão', '3 colheres de sopa de azeite de dendê', 'Coentro a gosto'], pas: ['Refogue: Doure a cebola, o tomate e o pimentão no azeite.', 'Cozinhe: Junte a banana e o leite de coco por 15 minutos.', 'Finalize: Dendê e coentro por cima, com o fogo já baixo.'], criado_em: dia(-3) }),
+    r('cuca', 'marta', 'Cuca de uva', { publica: true, categoria: 'doce', de_quem: 'Oma Hilda', arte: 'bolo', cor: 'ceu', rendimento: 12, unidade: 'fatias', minutos: 90, ing: ['3 xícaras de farinha de trigo', '1 xícara de açúcar', '2 ovos', '1 copo de leite morno', '500 g de uva', '100 g de manteiga'], pas: ['Massa: Misture tudo, menos a uva, e deixe crescer por 40 minutos.', 'Farofa: Esfregue manteiga, açúcar e farinha com os dedos.', 'Asse: Uva por cima, farofa e forno a 180 °C por 35 minutos.'], criado_em: dia(-8) }),
+    r('limonada', 'davi', 'Limonada com capim-santo', { publica: true, categoria: 'bebida', arte: 'copo', cor: 'coral', rendimento: 6, unidade: 'copos', minutos: 10, ing: ['4 limões', '1 litro de água gelada', '1 maço de capim-santo', 'Açúcar a gosto'], pas: ['Bata: Capim-santo com metade da água.', 'Coe e misture: Junte o limão, o resto da água e o açúcar.'], criado_em: dia(-5) }),
+  ]
   const pao = receitas.find(x => x.id === 'pao')!
   pao.ingredientes[5] = { q: null, u: '', n: '', secreto: true }
   const g = 'andrade', pri = 'primas', fam = ['vo', 'celia', 'beto', 'ana', 'julia', 'pedro']
   return {
     eu: 'ana',
-    perfis: [{ id: 'ana', nome: 'Ana', avatar: av('#FFCF40', '#C98A5E', '#2B1414', 'curly', '#2340C7') }, { id: 'vo', nome: 'Vó Lourdes', avatar: av('#FFC2CC', '#E9B48E', '#F4F2F7', 'bun', '#2340C7') }, { id: 'celia', nome: 'Tia Célia', avatar: av('#FFCF40', '#C98A5E', '#7A2E12', 'long', '#D0321A') }, { id: 'beto', nome: 'Tio Beto', avatar: av('#DCE4FF', '#A86B43', '#1B1A2E', 'bald', '#FFCF40') }, { id: 'julia', nome: 'Júlia', avatar: av('#FFC2CC', '#8A5533', '#1B1A2E', 'long', '#FFCF40') }, { id: 'pedro', nome: 'Pedro', avatar: av('#DCE4FF', '#E0A57C', '#5A2F14', 'short', '#D0321A') }],
+    perfis: [{ id: 'ana', nome: 'Ana', avatar: av('#FFCF40', '#C98A5E', '#2B1414', 'curly', '#2340C7') }, { id: 'vo', nome: 'Vó Lourdes', avatar: av('#FFC2CC', '#E9B48E', '#F4F2F7', 'bun', '#2340C7') }, { id: 'celia', nome: 'Tia Célia', avatar: av('#FFCF40', '#C98A5E', '#7A2E12', 'long', '#D0321A') }, { id: 'beto', nome: 'Tio Beto', avatar: av('#DCE4FF', '#A86B43', '#1B1A2E', 'bald', '#FFCF40') }, { id: 'julia', nome: 'Júlia', avatar: av('#FFC2CC', '#8A5533', '#1B1A2E', 'long', '#FFCF40') }, { id: 'pedro', nome: 'Pedro', avatar: av('#DCE4FF', '#E0A57C', '#5A2F14', 'short', '#D0321A') }, { id: 'marta', nome: 'Marta', avatar: av('#FF9C8A', '#F3CDA8', '#C97E14', 'long', '#3E9B4F') }, { id: 'davi', nome: 'Davi', avatar: av('#DCE4FF', '#5E3822', '#1B1A2E', 'curly', '#FFCF40') }],
     grupos: [{ id: g, nome: 'Família Andrade', criado_por: 'ana', criado_em: dia(-100) }, { id: pri, nome: 'Primas na cozinha', criado_por: 'julia', criado_em: dia(-20) }],
     membros: [...fam.map((u, i) => ({ grupo_id: g, user_id: u, papel: u === 'ana' ? ('admin' as const) : ('membro' as const), entrou_em: dia(-100 + i) })), ...['julia', 'ana'].map((u, i) => ({ grupo_id: pri, user_id: u, papel: i ? ('membro' as const) : ('admin' as const), entrou_em: dia(-20 + i) }))],
     convites: [{ grupo_id: g, codigo: 'COUVEFLOR2' }, { grupo_id: pri, codigo: 'PRMASCZ234' }],
-    receitas, receita_grupos: [...receitas.map(x => ({ receita_id: x.id, grupo_id: g, criado_em: x.criado_em })), { receita_id: 'brig', grupo_id: pri, criado_em: dia(-9) }],
+    receitas: [...receitas, ...deFora], receita_grupos: [...receitas.map(x => ({ receita_id: x.id, grupo_id: g, criado_em: x.criado_em })), { receita_id: 'brig', grupo_id: pri, criado_em: dia(-9) }],
     guardadas: ['bolo', 'feijoada', 'pudim', 'pao', 'lasanha'].map(receita_id => ({ receita_id })),
     segredos: [{ receita_id: 'pao', grupo_id: g, ingrediente: { q: 1, u: 'pitada', n: 'Noz-moscada ralada na hora' } }],
     panelas: [{ id: 'p0', grupo_id: g, receita_id: 'pudim', titulo: 'Pudim de leite', escolhida_por: 'vo', ate: dia(-15).slice(0, 10), criado_em: dia(-22) }, { id: 'p1', grupo_id: g, receita_id: 'lasanha', titulo: 'Lasanha da Célia', escolhida_por: 'celia', ate: dia(-6).slice(0, 10), criado_em: dia(-13) }, { id: 'p2', grupo_id: g, receita_id: 'feijoada', titulo: 'Feijoada de sábado', escolhida_por: 'beto', ate: dia(4).slice(0, 10), criado_em: dia(-2) }],
     feitos: [{ id: 'f1', grupo_id: g, receita_id: 'feijoada', panela_id: 'p2', titulo: 'Feijoada de sábado', quem: 'beto', foto: null, recado: 'A original!', criado_em: dia(-2, 14) }, { id: 'f2', grupo_id: g, receita_id: 'feijoada', panela_id: 'p2', titulo: 'Feijoada de sábado', quem: 'vo', foto: null, recado: 'Faltou louro', criado_em: dia(-1, 13) }, { id: 'f3', grupo_id: g, receita_id: 'feijoada', panela_id: 'p2', titulo: 'Feijoada de sábado', quem: 'celia', foto: null, recado: 'Com paio em dobro', criado_em: dia(-1, 19) }, { id: 'f4', grupo_id: g, receita_id: 'pao', panela_id: null, titulo: 'Pão de queijo', quem: 'julia', foto: null, recado: 'Ficou igual ao da tia!', criado_em: dia(-1, 20) }],
-    curtidas: ['vo', 'celia', 'pedro'].map(user_id => ({ feito_id: 'f4', user_id })),
+    curtidas: [...['vo', 'celia', 'pedro'].map(user_id => ({ feito_id: 'f4', user_id })), ...['ana', 'celia'].map(user_id => ({ feito_id: 'f3', user_id }))],
+    comentarios: [{ id: 'c1', feito_id: 'f4', quem: 'celia', texto: 'Aprendeu direitinho! Guardou um para mim?', criado_em: dia(-1, 21) }, { id: 'c2', feito_id: 'f4', quem: 'julia', texto: 'Não sobrou nem o cheiro.', criado_em: dia(-1, 21, 40) }, { id: 'c3', feito_id: 'f3', quem: 'beto', texto: 'Assim não vale, paio em dobro é golpe.', criado_em: dia(-1, 19, 50) }],
+    bloqueios: [],
     pedidos: [{ id: 'q1', grupo_id: g, de: 'ana', para: 'vo', para_nome: 'Vó Lourdes', texto: 'Vó, como faz aquela rosquinha de pinga?', audio: null, segundos: null, resposta: 'Põe 1 kg de farinha, 4 ovos, 1 xícara de açúcar e meio copo de pinga. Vai pondo farinha até soltar da mão, minha filha. A pinga é que deixa sequinha.', respondido_por: 'vo', respondido_em: dia(-1, 20), criado_em: dia(-2) }, { id: 'q2', grupo_id: g, de: 'julia', para: 'ana', para_nome: 'Ana', texto: 'Ana, me passa o ponto do seu brigadeiro?', audio: null, segundos: null, resposta: '', respondido_por: null, respondido_em: null, criado_em: dia(-1) }],
     encontros: [{ id: 'e1', grupo_id: g, titulo: 'Almoço de domingo', quando: dia(3), onde: 'Casa da Vó Lourdes', pessoas: 14, criado_por: 'ana' }],
     pratos: ([['Feijoada', 'feijoada', 'beto'], ['Farofa', null, null], ['Couve refogada', null, null], ['Pão de queijo', 'pao', null], ['Pudim de leite', 'pudim', 'vo']] as const).map(([nome, receita_id, quem], i) => ({ id: 'd' + i, encontro_id: 'e1', nome, receita_id, quem, criado_por: 'ana', criado_em: dia(-1, 8, i) })),
@@ -46,13 +55,17 @@ const semente = (): Estado => {
 }
 
 let mem: Estado | null = null
-const ler = async () => (mem ??= JSON.parse((await AsyncStorage.getItem(CHAVE)) ?? 'null') ?? semente())
+const ler = async (): Promise<Estado> => (mem ??= JSON.parse((await AsyncStorage.getItem(CHAVE)) ?? 'null') ?? semente())
 const muda = async <R>(f: (e: Estado) => R): Promise<R> => { const e = await ler(), r = f(e); mem = { ...e }; AsyncStorage.setItem(CHAVE, JSON.stringify(mem)).catch(() => {}); return r }
 export const recomecarDemo = async () => { mem = null; await AsyncStorage.removeItem(CHAVE) }
+const deCasa = (e: Estado, r: Receita) => r.dono === e.eu || e.receita_grupos.some(x => x.receita_id === r.id)
+const vitrine = (e: Estado, receitas: Receita[]) => ({ receitas: receitas.map(r => ({ ...r, caderno: null, pedido_id: null })), perfis: e.perfis.filter(p => receitas.some(r => r.dono === p.id)) })
+const livre = (e: Estado, r: Receita) => r.publica && !e.bloqueios.some(b => b.alvo === r.dono)
+const simples = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const erro = (t: string): never => { throw new Error(t) }
 
 export const demo: Acoes = {
-  carregar: async () => { const e = await ler(); return { ...e } },
+  carregar: async () => { const e = await ler(); return { ...e, receitas: e.receitas.filter(r => deCasa(e, r) || (livre(e, r) && e.guardadas.some(g => g.receita_id === r.id))) } },
   salvarPerfil: p => muda(e => { e.perfis = e.perfis.map(x => (x.id === e.eu ? { ...x, ...p } : x)) }),
   salvarReceita: (r, qual) => muda(e => {
     const k = qual ?? id(), sec = r.ingredientes.find(i => i.secreto && i.n), ant = e.segredos.find(s => s.receita_id === k), daOrigem = e.segredos.find(s => s.receita_id === r.origem_id)
@@ -60,16 +73,16 @@ export const demo: Acoes = {
     e.segredos = e.segredos.filter(s => s.receita_id !== k)
     if (sec) { const { secreto: _, ...ingrediente } = sec; e.segredos.push({ receita_id: k, grupo_id: ant?.grupo_id ?? daOrigem?.grupo_id ?? null, ingrediente }) }
     if (qual) e.receitas = e.receitas.map(x => (x.id === k ? { ...x, ...r, origem_id: x.origem_id, pedido_id: x.pedido_id, ingredientes: ings, mudou_em: agora() } : x))
-    else e.receitas = [...e.receitas, { ...r, ingredientes: ings, id: k, dono: e.eu, origem_id: r.origem_id ?? null, pedido_id: r.pedido_id ?? null, raiz_id: e.receitas.find(x => x.id === r.origem_id)?.raiz_id ?? k, criado_em: agora(), mudou_em: agora() }]
+    else e.receitas = [...e.receitas, { ...r, publica: false, ingredientes: ings, id: k, dono: e.eu, origem_id: r.origem_id ?? null, pedido_id: r.pedido_id ?? null, raiz_id: e.receitas.find(x => x.id === r.origem_id)?.raiz_id ?? k, criado_em: agora(), mudou_em: agora() }]
     return k
   }),
   apagarReceita: k => muda(e => { e.receitas = e.receitas.filter(r => r.id !== k).map(r => (r.origem_id === k ? { ...r, origem_id: null } : r)); e.receita_grupos = e.receita_grupos.filter(x => x.receita_id !== k); e.segredos = e.segredos.filter(x => x.receita_id !== k); e.guardadas = e.guardadas.filter(x => x.receita_id !== k) }),
-  compartilhar: (k, grupos, seg) => muda(e => {
+  compartilhar: (k, grupos, seg, publica) => muda(e => {
     const r = e.receitas.find(x => x.id === k)!, s = e.segredos.find(x => x.receita_id === k)
     const cheia = r.ingredientes.map(i => (i.secreto && s ? s.ingrediente : i))
     e.segredos = e.segredos.filter(x => x.receita_id !== k)
     if (seg) e.segredos.push({ receita_id: k, grupo_id: seg.grupo, ingrediente: cheia[seg.indice] })
-    e.receitas = e.receitas.map(x => (x.id === k ? { ...x, ingredientes: cheia.map((i, n) => (seg?.indice === n ? { q: null, u: '', n: '', secreto: true } : i)) } : x))
+    e.receitas = e.receitas.map(x => (x.id === k ? { ...x, publica, ingredientes: cheia.map((i, n) => (seg?.indice === n ? { q: null, u: '', n: '', secreto: true } : i)) } : x))
     const velhos = e.receita_grupos.filter(x => x.receita_id === k)
     e.receita_grupos = [...e.receita_grupos.filter(x => x.receita_id !== k), ...grupos.map(g => velhos.find(v => v.grupo_id === g) ?? { receita_id: k, grupo_id: g, criado_em: agora() })]
   }),
@@ -88,6 +101,15 @@ export const demo: Acoes = {
   postarFeito: f => muda(e => { e.feitos = [...e.feitos, { ...f, id: id(), quem: e.eu, criado_em: agora() }] }),
   apagarFeito: k => muda(e => { e.feitos = e.feitos.filter(x => x.id !== k) }),
   curtir: (k, sim) => muda(e => { e.curtidas = [...e.curtidas.filter(c => !(c.feito_id === k && c.user_id === e.eu)), ...(sim ? [{ feito_id: k, user_id: e.eu }] : [])] }),
+  comentar: (feito_id, texto) => muda(e => { e.comentarios = [...e.comentarios, { id: id(), feito_id, texto, quem: e.eu, criado_em: agora() }] }),
+  apagarComentario: k => muda(e => { e.comentarios = e.comentarios.filter(x => x.id !== k) }),
+  buscarPublicas: async (busca, pular) => {
+    const e = await ler(), b = simples(busca.trim())
+    return vitrine(e, e.receitas.filter(r => livre(e, r) && simples(`${r.titulo} ${r.de_quem} ${e.perfis.find(p => p.id === r.dono)?.nome}`).includes(b)).sort((x, y) => y.criado_em.localeCompare(x.criado_em)).slice(pular, pular + 30))
+  },
+  perfilDe: async quem => { const e = await ler(); return vitrine(e, e.receitas.filter(r => r.dono === quem && livre(e, r))) },
+  bloquear: (alvo, sim) => muda(e => { e.bloqueios = [...e.bloqueios.filter(b => b.alvo !== alvo), ...(sim ? [{ alvo }] : [])] }),
+  denunciar: async () => {},
   pedir: p => muda(e => { e.pedidos = [...e.pedidos, { ...p, id: id(), de: e.eu, audio: null, segundos: null, resposta: '', respondido_por: null, respondido_em: null, criado_em: agora() }] }),
   responder: (k, r) => muda(e => { e.pedidos = e.pedidos.map(p => (p.id === k ? { ...p, audio: r.audio, segundos: r.segundos, resposta: r.texto, respondido_por: e.eu, respondido_em: agora() } : p)) }),
   apagarPedido: k => muda(e => { e.pedidos = e.pedidos.filter(p => p.id !== k) }),

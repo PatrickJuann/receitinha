@@ -1,10 +1,11 @@
 import * as Clipboard from 'expo-clipboard'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native'
+import { useEffect, useRef, useState, type ReactNode, type ComponentRef, type Ref } from 'react'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLoja } from '../dados/loja'
+import type { Acoes } from '../dados/tipos'
 import { Ic } from './arte'
 import type { Icone } from './desenhos'
 import { C, F } from './tema'
@@ -24,7 +25,7 @@ export const Mao = ({ s = 17, c = C.tinta, style, children }: { s?: number; c?: 
 export const Toque = ({ onPress, children, style, rotulo, ligado, papel = 'button', desligado }: { onPress?: () => void; children?: ReactNode; style?: StyleProp<ViewStyle>; rotulo?: string; ligado?: boolean; papel?: 'button' | 'link' | 'checkbox' | 'switch' | 'radio'; desligado?: boolean }) => (
   <Pressable onPress={onPress} disabled={desligado} accessibilityRole={papel} accessibilityLabel={rotulo}
     accessibilityState={{ disabled: desligado, ...(ligado === undefined ? {} : papel === 'button' ? { selected: ligado } : { checked: ligado }) }}
-    style={({ pressed }) => [style, pressed && { opacity: 0.75 }, desligado && { opacity: 0.5 }]}>{children}</Pressable>
+    style={({ pressed }) => [desligado && { opacity: 0.5 }, style, pressed && { opacity: 0.75 }]}>{children}</Pressable>
 )
 
 export const Botao = ({ t, onPress, bg = C.vermelho, fg = C.branco, ic, style, s = 17, borda, desligado }: { t: string; onPress: () => unknown; bg?: string; fg?: string; ic?: Icone; style?: StyleProp<ViewStyle>; s?: number; borda?: boolean; desligado?: boolean }) => {
@@ -55,13 +56,13 @@ export const Campo = ({ style, ...p }: TextInputProps) => (
   <TextInput placeholderTextColor="#6B6A80" rows={p.multiline ? 1 : undefined} {...p} style={[{ minHeight: 52, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: C.branco, fontFamily: F[500], fontSize: 16, color: C.tinta }, p.multiline && { textAlignVertical: 'top' }, style]} />
 )
 
-export const Tela = ({ bg = C.branco, topo, pe, children, rola = true, dentro }: { bg?: string; topo?: ReactNode; pe?: ReactNode; children?: ReactNode; rola?: boolean; dentro?: StyleProp<ViewStyle> }) => {
+export const Tela = ({ bg = C.branco, topo, pe, children, rola = true, dentro, rolagem }: { rolagem?: Ref<ComponentRef<typeof ScrollView>>; bg?: string; topo?: ReactNode; pe?: ReactNode; children?: ReactNode; rola?: boolean; dentro?: StyleProp<ViewStyle> }) => {
   const m = useSafeAreaInsets()
   const corpo: StyleProp<ViewStyle> = [{ padding: 20, gap: 14, flexGrow: 1, paddingBottom: pe ? 20 : 24 + m.bottom }, dentro]
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: bg }}>
       {topo}
-      {rola ? <ScrollView style={{ flex: 1 }} contentContainerStyle={corpo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView> : <View style={[{ flex: 1 }, corpo]}>{children}</View>}
+      {rola ? <ScrollView ref={rolagem} style={{ flex: 1 }} contentContainerStyle={corpo} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView> : <View style={[{ flex: 1 }, corpo]}>{children}</View>}
       {pe ? <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 + m.bottom, gap: 10, borderTopWidth: bg === C.branco ? 1 : 0, borderTopColor: C.linha }}>{pe}</View> : null}
     </KeyboardAvoidingView>
   )
@@ -123,4 +124,14 @@ export const confirma = (t: string, d: string, sim: string) => new Promise<boole
 export const mandar = async (texto: string) => {
   if (Platform.OS !== 'web' || typeof navigator.share === 'function') { try { await Share.share({ message: texto }); return } catch (e) { if ((e as Error).name === 'AbortError' || Platform.OS !== 'web') return } }
   try { await Clipboard.setStringAsync(texto); avisa('Copiei o texto. Agora é só colar na conversa.') } catch { avisa('Este navegador não deixou copiar. No celular, abre o menu de compartilhar.') }
+}
+// abre a conversa direto no WhatsApp; sem ele, cai no menu de compartilhar
+export const zap = async (texto: string) => {
+  const url = `https://wa.me/?text=${encodeURIComponent(texto)}`
+  if (Platform.OS === 'web') { if (globalThis.open?.(url, '_blank')) return } else try { await Linking.openURL(url); return } catch {}
+  await mandar(texto)
+}
+export const denunciar = async (acoes: Acoes, tipo: Parameters<Acoes['denunciar']>[0], alvo: string) => {
+  if (!(await confirma('Denunciar isto?', 'Vamos olhar se tem algo ofensivo, falso ou que não devia estar aqui. Quem postou não fica sabendo.', 'Denunciar'))) return
+  try { await acoes.denunciar(tipo, alvo); avisa('Obrigado. A denúncia foi enviada.') } catch (x) { avisa(mensagem(x)) }
 }

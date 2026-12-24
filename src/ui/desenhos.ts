@@ -26,7 +26,11 @@ export const icones = {
  "pause": "<path d=\"M8 5v14M16 5v14\"/>",
  "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>",
  "print": "<path d=\"M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z\"/>",
- "out": "<path d=\"M10 4H5v16h5M14 8l4 4-4 4M18 12H9\"/>"
+ "out": "<path d=\"M10 4H5v16h5M14 8l4 4-4 4M18 12H9\"/>",
+ "globe": "<circle cx=\"12\" cy=\"12\" r=\"8.500\"/><path d=\"M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17\"/>",
+ "chat": "<path d=\"M4 19.500l1.400-4A8 8 0 118.600 18.700z\"/>",
+ "send": "<path d=\"M4 12L20 4l-5 16-4-6.500zM11 13.500L20 4\"/>",
+ "flag": "<path d=\"M6 21V4M6 5h12l-3 4 3 4H6\"/>"
 } as const
 
 export const pratos = {

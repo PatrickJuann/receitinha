@@ -10,11 +10,14 @@ export type Categoria = 'doce' | 'salgado' | 'bebida'
 export type Receita = {
   id: string; dono: string; titulo: string; categoria: Categoria; de_quem: string; da_vo: boolean; rendimento: number; unidade: string; minutos: number | null
   ingredientes: Ingrediente[]; passos: Passo[]; dica: string; arte: string; cor: string; foto: string | null; caderno: string | null
-  origem_id: string | null; raiz_id: string; mudanca: string; pedido_id: string | null; criado_em: string; mudou_em: string
+  origem_id: string | null; raiz_id: string; mudanca: string; pedido_id: string | null; publica: boolean; criado_em: string; mudou_em: string
 }
 export type Segredo = { receita_id: string; grupo_id: string | null; ingrediente: Ingrediente }
 export type Panela = { id: string; grupo_id: string; receita_id: string | null; titulo: string; escolhida_por: string | null; ate: string; criado_em: string }
 export type Feito = { id: string; grupo_id: string; receita_id: string | null; panela_id: string | null; titulo: string; quem: string; foto: string | null; recado: string; criado_em: string }
+export type Comentario = { id: string; feito_id: string; quem: string; texto: string; criado_em: string }
+// receitas públicas que a pessoa está olhando, com quem as escreveu
+export type Vitrine = { receitas: Receita[]; perfis: Perfil[] }
 export type Pedido = { id: string; grupo_id: string; de: string | null; para: string | null; para_nome: string; texto: string; audio: string | null; segundos: number | null; resposta: string; respondido_por: string | null; respondido_em: string | null; criado_em: string }
 export type Encontro = { id: string; grupo_id: string; titulo: string; quando: string; onde: string; pessoas: number; criado_por: string | null }
 export type PratoDoEncontro = { id: string; encontro_id: string; nome: string; receita_id: string | null; quem: string | null; criado_por: string | null; criado_em: string }
@@ -23,6 +26,7 @@ export type Estado = {
   eu: string; perfis: Perfil[]; grupos: Grupo[]; membros: Membro[]; convites: Convite[]; receitas: Receita[]
   receita_grupos: { receita_id: string; grupo_id: string; criado_em: string }[]; guardadas: { receita_id: string }[]; segredos: Segredo[]
   panelas: Panela[]; feitos: Feito[]; curtidas: { feito_id: string; user_id: string }[]; pedidos: Pedido[]; encontros: Encontro[]; pratos: PratoDoEncontro[]
+  comentarios: Comentario[]; bloqueios: { alvo: string }[]
 }
 
 export type DadosReceita = Pick<Receita, 'titulo' | 'categoria' | 'de_quem' | 'da_vo' | 'rendimento' | 'unidade' | 'minutos' | 'ingredientes' | 'passos' | 'dica' | 'arte' | 'cor' | 'foto' | 'caderno' | 'mudanca'> & { origem_id?: string | null; pedido_id?: string | null }
@@ -33,7 +37,7 @@ export interface Acoes {
   salvarPerfil(p: { nome: string; avatar: Partial<Avatar> }): Promise<void>
   salvarReceita(r: DadosReceita, id?: string): Promise<string>
   apagarReceita(id: string): Promise<void>
-  compartilhar(id: string, grupos: string[], segredo: { indice: number; grupo: string } | null): Promise<void>
+  compartilhar(id: string, grupos: string[], segredo: { indice: number; grupo: string } | null, publica: boolean): Promise<void>
   guardar(id: string, sim: boolean): Promise<void>
   criarGrupo(nome: string): Promise<string>
   verConvite(codigo: string): Promise<{ grupo: string; pessoas: number } | null>
@@ -44,6 +48,12 @@ export interface Acoes {
   postarFeito(f: { grupo_id: string; receita_id: string | null; panela_id: string | null; titulo: string; foto: string | null; recado: string }): Promise<void>
   apagarFeito(id: string): Promise<void>
   curtir(id: string, sim: boolean): Promise<void>
+  comentar(feito: string, texto: string): Promise<void>
+  apagarComentario(id: string): Promise<void>
+  buscarPublicas(busca: string, pular: number): Promise<Vitrine>
+  perfilDe(quem: string): Promise<Vitrine | null>
+  bloquear(quem: string, sim: boolean): Promise<void>
+  denunciar(tipo: 'receita' | 'feito' | 'comentario' | 'pessoa', alvo: string): Promise<void>
   pedir(p: { grupo_id: string; para: string | null; para_nome: string; texto: string }): Promise<void>
   responder(id: string, r: { audio: string | null; segundos: number | null; texto: string }): Promise<void>
   apagarPedido(id: string): Promise<void>

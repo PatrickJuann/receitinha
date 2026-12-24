@@ -1,5 +1,5 @@
 // Contas e textos do app, sem depender de tela nem de internet
-import type { Estado, Ingrediente, Passo, Receita } from './tipos'
+import type { Estado, Feito, Ingrediente, Passo, Receita } from './tipos'
 
 const FR: [number, string][] = [[0.25, '¼'], [1 / 3, '⅓'], [0.5, '½'], [2 / 3, '⅔'], [0.75, '¾']]
 export const numero = (q: number) => {
@@ -84,6 +84,14 @@ export const receitasDoGrupo = (e: Estado, g: string) => {
   const ids = new Set(e.receita_grupos.filter(x => x.grupo_id === g).map(x => x.receita_id))
   return e.receitas.filter(r => ids.has(r.id)).sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'))
 }
+// de onde vem o acesso: público, pelo grupo ou só de quem escreveu
+export const alcance = (e: Estado, r: Receita): 'publica' | 'familia' | 'privada' => (r.publica ? 'publica' : e.receita_grupos.some(x => x.receita_id === r.id) ? 'familia' : 'privada')
+export type NoFeed = { tipo: 'feito'; quando: string; feito: Feito } | { tipo: 'receita'; quando: string; receita: Receita }
+// o feed mistura o que cada um cozinhou com as receitas que chegaram ao grupo
+export const feedDoGrupo = (e: Estado, g: string): NoFeed[] => [
+  ...e.feitos.filter(f => f.grupo_id === g).map(f => ({ tipo: 'feito' as const, quando: f.criado_em, feito: f })),
+  ...e.receita_grupos.filter(x => x.grupo_id === g).flatMap(x => { const r = e.receitas.find(y => y.id === x.receita_id); return r ? [{ tipo: 'receita' as const, quando: x.criado_em, receita: r }] : [] }),
+].sort((a, b) => b.quando.localeCompare(a.quando))
 // junta o ingrediente secreto quando a pessoa é da família do segredo
 export const ingredientes = (e: Estado, r: Receita): Ingrediente[] => {
   const s = e.segredos.find(x => x.receita_id === r.id)
@@ -106,6 +114,14 @@ export const vezDaPanela = (e: Estado, g: string) => {
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 export const dataLonga = (iso: string) => { const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}` }
 export const hora = (iso: string) => { const d = new Date(iso); return `${d.getHours()}h${d.getMinutes() ? String(d.getMinutes()).padStart(2, '0') : ''}` }
+export const faz = (iso: string, agora = Date.now()) => {
+  const m = Math.floor((agora - new Date(iso).getTime()) / 60000), d = new Date(iso)
+  if (m < 1) return 'agora'
+  if (m < 60) return `há ${m} min`
+  if (m < 24 * 60) return `há ${Math.floor(m / 60)} h`
+  if (m < 48 * 60) return 'ontem'
+  return m < 7 * 24 * 60 ? `há ${Math.floor(m / 1440)} dias` : `${d.getDate()} de ${MESES[d.getMonth()]}`
+}
 export const cita = (s: string) => /^(a|vó|vo|tia|mãe|dona|prima|madrinha)\b/i.test(s)
 export const de = (e: Estado, r: Receita) => r.de_quem || pessoa(e, r.dono).nome
 
@@ -130,5 +146,5 @@ export const listaDeCompras = (e: Estado, encontro: string) => {
 export const duracao = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}`)
 export const textoDaReceita = (e: Estado, r: Receita, esconder: boolean) => {
   const ings = (esconder ? r.ingredientes : ingredientes(e, r)).map(i => (i.secreto && (esconder || !i.n) ? '• Ingrediente secreto da família' : '• ' + escreverIngrediente(i)))
-  return [`*${r.titulo}*`, `De ${de(e, r)}, rende ${r.rendimento} ${r.unidade}`, '', '*Ingredientes*', ...ings, '', '*Modo de fazer*', ...r.passos.map((p, i) => `${i + 1}. ${escreverPasso(p)}`), ...(r.dica ? ['', `Dica: ${r.dica}`] : [])].join('\n')
+  return [`*${r.titulo}*`, `De ${de(e, r)}, rende ${r.rendimento} ${r.unidade}`, '', '*Ingredientes*', ...ings, '', '*Modo de fazer*', ...r.passos.map((p, i) => `${i + 1}. ${escreverPasso(p)}`), ...(r.dica ? ['', `Dica: ${r.dica}`] : []), '', '_Guardada no Receitinha, o livro de receitas da família_'].join('\n')
 }

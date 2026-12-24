@@ -4,8 +4,9 @@ import { FlatList, TextInput, useWindowDimensions, View } from 'react-native'
 import { de, ingredientes, meuLivro, pessoa } from '../../dados/contas'
 import { useLoja } from '../../dados/loja'
 import { Ic, Prato, Rosto } from '../../ui/arte'
-import { avisa, Foto, T, Titulo, Toque, useTopo } from '../../ui/kit'
-import { C, F, fundos } from '../../ui/tema'
+import { CartaReceita } from '../../ui/carta'
+import { avisa, Redondo, T, Titulo, Toque, useTopo } from '../../ui/kit'
+import { C, F } from '../../ui/tema'
 
 const semAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const ABAS = [['todas', 'Todas'], ['doce', 'Doces'], ['salgado', 'Salgados'], ['vo', 'Da vó']] as const
@@ -19,7 +20,8 @@ export default function Livro() {
       <View style={{ backgroundColor: C.azul, paddingTop: topo, paddingHorizontal: 20, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <Titulo s={36} c="#fff" style={{ flex: 1 }}>Livro de {eu.nome}</Titulo>
-          <Toque rotulo="Meu perfil" onPress={() => router.push('/perfil')}><Rosto a={eu.avatar} s={48} /></Toque>
+          <Redondo ic="globe" rotulo="Procurar receitas públicas" bg={C.azulEscuro} fg="#fff" s={48} onPress={() => router.push('/descobrir')} />
+          <Toque rotulo="Meu perfil" onPress={() => router.push(`/pessoa/${e.eu}`)}><Rosto a={eu.avatar} s={48} /></Toque>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#fff' }}>
           <Ic n="search" s={22} c={C.apagado} />
@@ -34,12 +36,7 @@ export default function Livro() {
       <FlatList key={cols} data={lista} numColumns={cols} keyExtractor={r => r.id} columnWrapperStyle={{ gap: 14 }} contentContainerStyle={{ padding: 20, gap: 18, flexGrow: 1 }} keyboardShouldPersistTaps="handled"
         refreshing={puxando} onRefresh={async () => { setPuxando(true); try { await recarregar() } catch { avisa('Sem internet agora.') } finally { setPuxando(false) } }}
         ListEmptyComponent={<View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}><Prato n="panela" s={150} /><T s={17} style={{ textAlign: 'center' }}>{livro.length ? 'Nada por aqui ainda. Que tal pedir essa receita para a família?' : 'Seu livro está em branco. Toque no + e guarde a primeira receita.'}</T></View>}
-        renderItem={({ item: r }) => (
-          <Toque papel="link" rotulo={`${r.titulo}, de ${de(e, r)}`} onPress={() => router.push(`/receita/${r.id}`)} style={{ width: lado, gap: 8 }}>
-            <View style={{ height: 142, borderRadius: 18, overflow: 'hidden', backgroundColor: fundos[r.cor] ?? C.rosa, alignItems: 'center', justifyContent: 'center' }}>{r.foto ? <Foto caminho={r.foto} rotulo="" style={{ width: '100%', height: '100%' }} /> : <Prato n={r.arte} s={128} />}</View>
-            <View><T w={700} style={{ lineHeight: 20 }} n={2}>{r.titulo}</T><T s={14} c={C.apagado} n={1}>de {de(e, r)}</T></View>
-          </Toque>
-        )} />
+        renderItem={({ item: r }) => <CartaReceita r={r} lado={lado} />} />
     </View>
   )
 }

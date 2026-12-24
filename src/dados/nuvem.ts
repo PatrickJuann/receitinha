@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createClient } from '@supabase/supabase-js'
 import * as Crypto from 'expo-crypto'
 import { AppState, Platform } from 'react-native'
-import type { Acoes, Estado, Ingrediente } from './tipos'
+import type { Acoes, Estado, Ingrediente, Vitrine } from './tipos'
 
 const URL_ = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '', CHAVE = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ''
 export const temNuvem = !!URL_ && !!CHAVE
@@ -15,7 +15,7 @@ if (temNuvem && Platform.OS !== 'web') AppState.addEventListener('change', s => 
 const ok = <D>(r: { data: D; error: { message: string } | null }): D => { if (r.error) throw new Error(r.error.message); return r.data }
 const eu = async () => { const { data } = await sb.auth.getSession(); if (!data.session) throw new Error('Entre na sua conta'); return data.session.user.id }
 // o banco entrega no máximo 1000 linhas por vez
-const ORDEM: Record<string, string[]> = { membros: ['grupo_id', 'user_id'], convites: ['grupo_id'], receita_grupos: ['receita_id', 'grupo_id'], guardadas: ['receita_id'], segredos: ['receita_id'], curtidas: ['feito_id', 'user_id'] }
+const ORDEM: Record<string, string[]> = { membros: ['grupo_id', 'user_id'], convites: ['grupo_id'], receita_grupos: ['receita_id', 'grupo_id'], guardadas: ['receita_id'], segredos: ['receita_id'], curtidas: ['feito_id', 'user_id'], bloqueios: ['alvo'] }
 const tudo = async (tabela: string) => {
   const linhas: any[] = []
   for (let i = 0; ; i += 1000) {
@@ -32,7 +32,7 @@ const TIPOS: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', p
 export const nuvem: Acoes = {
   carregar: async () => {
     const quem = await eu()
-    const nomes = ['perfis', 'grupos', 'membros', 'convites', 'receitas', 'receita_grupos', 'guardadas', 'segredos', 'panelas', 'feitos', 'curtidas', 'pedidos', 'encontros', 'pratos']
+    const nomes = ['perfis', 'grupos', 'membros', 'convites', 'receitas', 'receita_grupos', 'guardadas', 'segredos', 'panelas', 'feitos', 'curtidas', 'pedidos', 'encontros', 'pratos', 'comentarios', 'bloqueios']
     const t = await Promise.all(nomes.map(tudo))
     return { eu: quem, ...Object.fromEntries(nomes.map((n, i) => [n, t[i]])) } as Estado
   },
@@ -60,7 +60,8 @@ export const nuvem: Acoes = {
     const fotos = [r?.foto, r?.caderno].filter(Boolean) as string[]
     if (fotos.length) await sb.storage.from('fotos').remove(fotos)
   },
-  compartilhar: async (k, grupos, seg) => {
+  compartilhar: async (k, grupos, seg, publica) => {
+    if (!publica) ok(await sb.from('receitas').update({ publica: false }).eq('id', k))
     const r = ok(await sb.from('receitas').select('ingredientes').eq('id', k).single())!, s = ok(await sb.from('segredos').select('*').eq('receita_id', k).maybeSingle())
     const cheia = (r.ingredientes as Ingrediente[]).map(i => (i.secreto && s ? (s.ingrediente as Ingrediente) : i))
     // protege primeiro e mostra depois, para o segredo nunca passar por quem é de fora
@@ -75,6 +76,7 @@ export const nuvem: Acoes = {
     const sai = ja.filter(g => !grupos.includes(g)), entra = grupos.filter(g => !ja.includes(g))
     if (sai.length) ok(await sb.from('receita_grupos').delete().eq('receita_id', k).in('grupo_id', sai))
     if (entra.length) ok(await sb.from('receita_grupos').insert(entra.map(grupo_id => ({ receita_id: k, grupo_id }))))
+    if (publica) ok(await sb.from('receitas').update({ publica: true }).eq('id', k))
   },
   guardar: async (k, sim) => { ok(sim ? await sb.from('guardadas').insert({ receita_id: k }) : await sb.from('guardadas').delete().eq('receita_id', k)) },
   criarGrupo: async nome => ok(await sb.rpc('criar_grupo', { nome })) as string,
@@ -86,6 +88,13 @@ export const nuvem: Acoes = {
   postarFeito: async f => { ok(await sb.from('feitos').insert(f)) },
   apagarFeito: async k => { ok(await sb.from('feitos').delete().eq('id', k)) },
   curtir: async (k, sim) => { ok(sim ? await sb.from('curtidas').insert({ feito_id: k }) : await sb.from('curtidas').delete().eq('feito_id', k).eq('user_id', await eu())) },
+  comentar: async (feito_id, texto) => { ok(await sb.from('comentarios').insert({ feito_id, texto })) },
+  apagarComentario: async k => { ok(await sb.from('comentarios').delete().eq('id', k)) },
+  buscarPublicas: async (busca, pular) => ok(await sb.rpc('receitas_publicas', { busca, pular })) as Vitrine,
+  perfilDe: async pessoa => ok(await sb.rpc('perfil_de', { pessoa })) as Vitrine | null,
+  bloquear: async (alvo, sim) => { ok(sim ? await sb.from('bloqueios').insert({ alvo }) : await sb.from('bloqueios').delete().eq('alvo', alvo)) },
+  // denunciar de novo não é erro
+  denunciar: async (tipo, alvo) => { const { error } = await sb.from('denuncias').insert({ tipo, alvo }); if (error && error.code !== '23505') throw new Error(error.message) },
   pedir: async p => { ok(await sb.from('pedidos').insert(p)) },
   responder: async (pedido, r) => { ok(await sb.rpc('responder_pedido', { pedido, audio: r.audio, segundos: r.segundos, resposta: r.texto })) },
   apagarPedido: async k => { ok(await sb.from('pedidos').delete().eq('id', k)) },

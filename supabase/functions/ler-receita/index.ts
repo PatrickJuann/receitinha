@@ -72,7 +72,7 @@ export default {
       for (let i = 0; i < 2 && r.stop_reason === 'pause_turn'; i++) { mensagens.push({ role: 'assistant', content: r.content as Anthropic.Beta.BetaContentBlockParam[] }); r = await pede() }
       const lida = r.stop_reason === 'end_turn' ? r.parsed_output : null
       if (!lida) { console.error('sem resposta útil', r.stop_reason); return erro('Não consegui ler desta vez.', 502) }
-      if (!lida.achou || !lida.ingredientes.length) return erro(link ? 'Não achei uma receita nesse endereço.' : 'Não achei uma receita nessa foto. Tente com mais luz e a página inteira.', 422)
+      if (!lida.achou || !lida.ingredientes.length) return erro(link ? 'Não achei uma receita nesse endereço.' : typeof corpo.foto !== 'string' ? 'Não achei uma receita nesse texto.' : 'Não achei uma receita nessa foto. Tente com mais luz e a página inteira.', 422)
       const { achou: _, ...receita } = lida
       return Response.json({
         ...receita, titulo: receita.titulo.slice(0, 120), unidade: receita.unidade.slice(0, 30) || 'porções', dica: receita.dica.slice(0, 500),

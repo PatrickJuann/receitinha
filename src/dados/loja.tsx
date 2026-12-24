@@ -4,22 +4,24 @@ import { AppState } from 'react-native'
 import { demo } from './demo'
 import { sairDaConta } from './entrar'
 import { nuvem, sb, temNuvem } from './nuvem'
-import type { Acoes, Estado, Lida } from './tipos'
+import type { Acoes, Estado, Lida, Vitrine } from './tipos'
 
 type Modo = 'abrindo' | 'fora' | 'demo' | 'conta'
 export type Rascunho = { lida?: Lida; caderno?: string | null; pedido_id?: string | null; de_quem?: string; exemplo?: boolean }
 type Loja = {
   modo: Modo; e: Estado; acoes: Acoes; semRede: boolean; grupo: string | null; escolherGrupo(g: string): void
+  // guarda na memória as receitas públicas abertas agora, para todas as telas as enxergarem
+  visitar(v: Vitrine | null): void
   recarregar(): Promise<void>; experimentar(): Promise<void>; sair(): Promise<void>; rascunho: Rascunho | null; porRascunho(r: Rascunho | null): void
 }
-const vazio: Estado = { eu: '', perfis: [], grupos: [], membros: [], convites: [], receitas: [], receita_grupos: [], guardadas: [], segredos: [], panelas: [], feitos: [], curtidas: [], pedidos: [], encontros: [], pratos: [] }
+const vazio: Estado = { eu: '', perfis: [], grupos: [], membros: [], convites: [], receitas: [], receita_grupos: [], guardadas: [], segredos: [], panelas: [], feitos: [], curtidas: [], pedidos: [], encontros: [], pratos: [], comentarios: [], bloqueios: [] }
 const Ctx = createContext<Loja>(null as never)
 export const useLoja = () => useContext(Ctx)
-const SEM_RECARGA = new Set(['carregar', 'url', 'enviar', 'ler', 'verConvite', 'apagarConta'])
+const SEM_RECARGA = new Set(['carregar', 'url', 'enviar', 'ler', 'verConvite', 'apagarConta', 'buscarPublicas', 'perfilDe', 'denunciar'])
 const MODO = 'modo', GRUPO = 'grupo', COPIA = 'copia-'
 
 export const LojaProvider = ({ children }: { children: ReactNode }) => {
-  const [modo, setModo] = useState<Modo>('abrindo'), [e, setE] = useState(vazio), [grupo, setGrupo] = useState<string | null>(null), [semRede, setSemRede] = useState(false)
+  const [modo, setModo] = useState<Modo>('abrindo'), [dados, setE] = useState(vazio), [visitas, setVisitas] = useState<Vitrine>({ receitas: [], perfis: [] }), [grupo, setGrupo] = useState<string | null>(null), [semRede, setSemRede] = useState(false)
   const [rascunho, porRascunho] = useState<Rascunho | null>(null), modoRef = useRef<Modo>('abrindo'), vez = useRef(0)
   const vai = (m: Modo) => { modoRef.current = m; setModo(m) }
 
@@ -36,7 +38,7 @@ export const LojaProvider = ({ children }: { children: ReactNode }) => {
   const abrirConta = useCallback(async (id: string) => {
     vai('conta')
     const c = await AsyncStorage.getItem(COPIA + id).catch(() => null)
-    if (c) setE(JSON.parse(c))
+    if (c) setE({ ...vazio, ...JSON.parse(c) })
     try { await recarregar() } catch { setSemRede(true) }
   }, [recarregar])
 
@@ -66,15 +68,25 @@ export const LojaProvider = ({ children }: { children: ReactNode }) => {
     return new Proxy(base, { get: (o, k: string) => { const f = (o as any)[k]; return typeof f !== 'function' || SEM_RECARGA.has(k) ? f : async (...a: unknown[]) => { const r = await f(...a); await recarregar().catch(() => setSemRede(true)); return r } } })
   }, [modo, recarregar])
 
+  const visitar = useCallback((v: Vitrine | null) => { if (v) setVisitas(a => ({ receitas: [...a.receitas.filter(x => !v.receitas.some(y => y.id === x.id)), ...v.receitas], perfis: [...a.perfis.filter(x => !v.perfis.some(y => y.id === x.id)), ...v.perfis] })) }, [])
+  const e = useMemo<Estado>(() => {
+    const fora = new Set(dados.bloqueios.map(b => b.alvo)), tem = new Set(dados.receitas.map(r => r.id)), conheco = new Set(dados.perfis.map(p => p.id))
+    return {
+      ...dados, perfis: [...dados.perfis, ...visitas.perfis.filter(p => !conheco.has(p.id))],
+      receitas: [...dados.receitas, ...visitas.receitas.filter(r => !tem.has(r.id) && r.dono !== dados.eu)].filter(r => !fora.has(r.dono)),
+      feitos: dados.feitos.filter(f => !fora.has(f.quem)), comentarios: dados.comentarios.filter(c => !fora.has(c.quem)),
+    }
+  }, [dados, visitas])
+
   const valor = useMemo<Loja>(() => ({
-    modo, e, acoes, semRede, rascunho, porRascunho, recarregar,
+    visitar, modo, e, acoes, semRede, rascunho, porRascunho, recarregar,
     grupo: e.grupos.some(g => g.id === grupo) ? grupo : (e.grupos[0]?.id ?? null),
     escolherGrupo: g => { setGrupo(g); AsyncStorage.setItem(GRUPO, g).catch(() => {}) },
     experimentar: async () => { await AsyncStorage.setItem(MODO, 'demo'); vai('demo'); await recarregar() },
     sair: async () => {
       if (modoRef.current === 'conta') { await AsyncStorage.removeItem(COPIA + e.eu); await sairDaConta() }
-      await AsyncStorage.removeItem(MODO); vai('fora'); setE(vazio)
+      await AsyncStorage.removeItem(MODO); vai('fora'); setE(vazio); setVisitas({ receitas: [], perfis: [] })
     },
-  }), [modo, e, acoes, semRede, rascunho, grupo, recarregar])
+  }), [modo, e, acoes, semRede, rascunho, grupo, recarregar, visitar])
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
 }
