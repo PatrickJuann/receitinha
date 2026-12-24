@@ -5,7 +5,7 @@ const NOME = 'Receitinha', ID = process.env.APP_ID ?? 'com.patrickjuann.receitin
 const iosId = process.env.EXPO_PUBLIC_GOOGLE_IOS_ID
 
 const config: ExpoConfig = {
-  name: NOME, slug: 'receitinha', scheme: 'receitinha', version: '1.0.0', orientation: 'portrait', icon: './assets/icon.png', userInterfaceStyle: 'light',
+  name: NOME, slug: 'receitinha', owner: 'patrickjuan', scheme: 'receitinha', version: '1.0.0', orientation: 'portrait', icon: './assets/icon.png', userInterfaceStyle: 'light',
   ios: { bundleIdentifier: ID, supportsTablet: true, usesAppleSignIn: true, infoPlist: { ITSAppUsesNonExemptEncryption: false, CFBundleDevelopmentRegion: 'pt-BR' } },
   android: { package: ID, predictiveBackGestureEnabled: false, adaptiveIcon: { backgroundColor: '#FFCF40', foregroundImage: './assets/android-icon-foreground.png' } },
   web: { favicon: './assets/favicon.png', bundler: 'metro', output: 'single' },
