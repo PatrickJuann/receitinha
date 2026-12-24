@@ -2,12 +2,14 @@ import type { ExpoConfig } from 'expo/config'
 
 // O identificador não muda mais depois do primeiro envio às lojas
 const NOME = 'Receitinha', ID = process.env.APP_ID ?? 'com.patrickjuann.receitinha'
+// o domínio dos convites, sem https://; quando existir, o link abre direto no app
+const site = (process.env.EXPO_PUBLIC_SITE ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '')
 const iosId = process.env.EXPO_PUBLIC_GOOGLE_IOS_ID
 
 const config: ExpoConfig = {
   name: NOME, slug: 'receitinha', owner: 'patrickjuan', scheme: 'receitinha', version: '1.0.0', orientation: 'portrait', icon: './assets/icon.png', userInterfaceStyle: 'light',
-  ios: { bundleIdentifier: ID, supportsTablet: true, usesAppleSignIn: true, infoPlist: { ITSAppUsesNonExemptEncryption: false, CFBundleDevelopmentRegion: 'pt-BR' } },
-  android: { package: ID, predictiveBackGestureEnabled: false, adaptiveIcon: { backgroundColor: '#FFCF40', foregroundImage: './assets/android-icon-foreground.png' } },
+  ios: { bundleIdentifier: ID, supportsTablet: true, usesAppleSignIn: true, ...(site ? { associatedDomains: [`applinks:${site}`] } : {}), infoPlist: { ITSAppUsesNonExemptEncryption: false, CFBundleDevelopmentRegion: 'pt-BR' } },
+  android: { package: ID, predictiveBackGestureEnabled: false, ...(site ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host: site, pathPrefix: '/c/' }], category: ['BROWSABLE', 'DEFAULT'] }] } : {}), adaptiveIcon: { backgroundColor: '#FFCF40', foregroundImage: './assets/android-icon-foreground.png' } },
   web: { favicon: './assets/favicon.png', bundler: 'metro', output: 'single' },
   plugins: [
     ['expo-router', { asyncRoutes: false }], 'expo-font', 'expo-apple-authentication', 'expo-image', 'expo-sharing',

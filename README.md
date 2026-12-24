@@ -33,3 +33,13 @@ npm run tipos && npm run lint && npm run testes
 ```
 
 As regras do banco rodam num Postgres local, com o endereço dele em `PG`: `sh testes/preparar.sh NOME_DO_BANCO`, depois `node testes/regras.mjs`, `node testes/dinamicas.mjs` e `node testes/publicas.mjs`.
+
+## Convite por link
+
+Os convites viram link quando o app sabe qual é o domínio. Enquanto `EXPO_PUBLIC_SITE` estiver vazio, o convite vai só com o código.
+
+1. Coloque a pasta `site/` no domínio, com HTTPS e sem redirecionar.
+2. Ponha `EXPO_PUBLIC_SITE=https://o-dominio` nos perfis do `eas.json` e gere uma versão nova.
+3. Para o Android, complete `site/.well-known/assetlinks.json` com a impressão SHA-256 da chave de assinatura que aparece na Play Console.
+
+O servidor precisa entregar `apple-app-site-association` como `application/json` e mandar qualquer `/c/CODIGO` para `c/index.html` (os arquivos `_redirects` e `_headers` já fazem isso na Netlify e no Cloudflare Pages).

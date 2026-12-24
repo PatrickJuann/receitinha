@@ -17,9 +17,16 @@ export const Prato = memo(({ n, s = 128, style }: { n: string; s?: number; style
 
 // a ordem importa: o primeiro que combina com o nome da receita vence
 const pistas: [RegExp, Arte][] = [
+  [/brownie/, 'brownie'], [/panetone|chocotone/, 'panetone'], [/rocambole|bolo de rolo/, 'rocambole'], [/bolo (?:de|no) pote/, 'bolo_pote'], [/bolo salgado/, 'torta_salgada'], [/bolo de carne/, 'bife'],
+  [/casamento|bolo de noiva/, 'bolo_casamento'], [/anivers[áa]rio|bolo de festa/, 'aniversario'], [/red ?velvet|bolo vermelho/, 'bolo_redvelvet'], [/floresta negra/, 'bolo_floresta'], [/bolo.*(?:arco|colorido)/, 'bolo_arcoiris'],
+  [/formigueiro/, 'bolo_formigueiro'], [/bolo.*(?:mesclado|m[áa]rmore)/, 'bolo_marmore'], [/naked cake|bolo.*frutas/, 'bolo_frutas'],
+  [/bolo.*cenoura.*(?:sem cobertura|simples)/, 'bolo_cenoura_puro'], [/bolo.*cenoura/, 'bolo'], [/bolo.*(?:chocolate|cacau).*(?:sem cobertura|simples)/, 'bolo_choc_puro'],
+  [/bolo.*(?:chocolate|cacau).*morango/, 'bolo_choc_morango'], [/bolo.*(?:chocolate|cacau).*(?:branco|ninho|creme|chantilly)|bolo.*prest[íi]gio/, 'bolo_choc_branco'], [/bolo.*(?:chocolate|cacau|brigadeiro|nutella)|nega maluca/, 'bolo_choc'],
+  [/bolo.*lim[ãa]o/, 'bolo_limao'], [/bolo.*pistache/, 'bolo_pistache'], [/bolo.*(?:verde|erva|abacate|espinafre|hortel)/, 'bolo_verde'], [/bolo.*morango/, 'bolo_morango'], [/bolo.*(?:fub[áa]|milho|mandioca|aipim)/, 'bolo_fuba'],
+  [/bolo.*coco/, 'bolo_coco'], [/bolo.*(?:laranja|mexerica|tangerina|maracuj)/, 'bolo_laranja'], [/bolo.*banana/, 'bolo_banana'], [/bolo.*abacaxi/, 'bolo_abacaxi'], [/bolo.*(?:doce de leite|churros|caramelo|toffee)/, 'bolo_docedeleite'],
+  [/bolo ingl[êe]s|bolo de natal/, 'bolo_ingles'], [/bolo.*(?:simples|sem cobertura|iogurte|baunilha|nata)/, 'bolo_branco_puro'], [/bolo.*(?:branco|chantilly|ninho|leite)/, 'bolo_branco'], [/bolo(?!nh)|cuca\b/, 'bolo_simples'],
   [/brigadeiro|beijinho|trufa|bombom|cajuzinho|docinho/, 'brig'], [/p[ãa]o de queijo|broa|sequilho|bolinha/, 'pao'], [/pav[êe]|banoffe/, 'pave'],
-  [/anivers[áa]rio|bolo de festa|naked cake/, 'aniversario'], [/cupcake|muffin|bolinho de chuva/, 'cupcake'], [/sorvete|picol[ée]|sacol[ée]|geladinho/, 'sorvete'], [/churros?/, 'churros'],
-  [/bolo de (?:fub[áa]|milho|laranja|lim[ãa]o|iogurte|mandioca|aipim|coco|banana)|bolo simples|bolo ingl[êe]s|cuca/, 'bolo_simples'], [/bolo|panetone|brownie/, 'bolo'],
+  [/cupcake|muffin|bolinho de chuva/, 'cupcake'], [/sorvete|picol[ée]|sacol[ée]|geladinho/, 'sorvete'], [/churros?/, 'churros'],
   [/pudim|flan|manjar|quindim/, 'pudim'], [/mousse|musse/, 'mousse'], [/gelatina/, 'gelatina'], [/geleia|gel[ée]ia|compota|doce de |goiabada|marmelada/, 'geleia'],
   [/panqueca|waffle|crepe/, 'panqueca'], [/donut|rosquinha|rosca|sonho/, 'rosquinha'], [/biscoito|bolacha|cookie|casadinho/, 'biscoito'],
   [/pizza/, 'pizza'], [/hamb[úu]rguer|\bx-/, 'hamburguer'], [/coxinha|bolinho|croquete|kibe|quibe/, 'coxinha'], [/past[ée]l|past[ée]is|empanada|esfi(?:rr|h)a/, 'pastel'],
