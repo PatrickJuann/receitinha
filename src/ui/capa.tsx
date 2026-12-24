@@ -5,7 +5,7 @@ import { nomesDosPratos, type Arte } from './desenhos'
 import { Chip, T, Toque } from './kit'
 import { C, fundos } from './tema'
 
-const GRUPOS = [['salgado', 'Salgados'], ['bolo', 'Bolos'], ['doce', 'Doces'], ['bebida', 'Bebidas']] as const
+const GRUPOS = [['salgado', 'Salgados'], ['bolo', 'Bolos'], ['torta', 'Tortas'], ['doce', 'Doces'], ['bebida', 'Bebidas']] as const
 const CORES: Record<string, string> = { rosa: 'rosa', amarelo: 'amarelo', ceu: 'azul-claro', coral: 'coral', menta: 'verde-claro', lilas: 'lilás' }
 // escolher o desenho e a cor da capa
 export const EscolheCapa = ({ arte, cor, categoria, onArte, onCor }: { arte: string; cor: string; categoria: string; onArte: (a: Arte) => void; onCor: (c: string) => void }) => {
