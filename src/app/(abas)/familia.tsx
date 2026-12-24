@@ -7,6 +7,7 @@ import { Ic, Prato, Rosto } from '../../ui/arte'
 import { CartaReceita } from '../../ui/carta'
 import type { Icone } from '../../ui/desenhos'
 import { Botao, Redondo, T, Tela, Titulo, Toque, useTopo } from '../../ui/kit'
+import { Pediram } from '../../ui/pediram'
 import { Post, PostReceita } from '../../ui/post'
 import { C } from '../../ui/tema'
 
@@ -18,7 +19,7 @@ export default function Familia() {
   )
   const ms = membrosDe(e, g.id), p = panelaAtual(e, g.id), vez = vezDaPanela(e, g.id), fez = p ? new Set(e.feitos.filter(f => f.panela_id === p.id).map(f => f.quem)).size : 0
   const rp = e.receitas.find(r => r.id === p?.receita_id), en = e.encontros.filter(x => x.grupo_id === g.id && new Date(x.quando).getTime() > agora - 12 * 3600e3).sort((a, b) => a.quando.localeCompare(b.quando))[0]
-  const faltam = en ? e.pratos.filter(x => x.encontro_id === en.id && !x.quem).length : 0, abertos = e.pedidos.filter(x => x.grupo_id === g.id && !x.respondido_em)
+  const faltam = en ? e.pratos.filter(x => x.encontro_id === en.id && !x.quem).length : 0, abertos = e.pedidos.filter(x => x.grupo_id === g.id && x.de === e.eu && !x.respondido_em)
   const feed = feedDoGrupo(e, g.id), rs = receitasDoGrupo(e, g.id), cols = width >= 700 ? 4 : 2, lado = (width - 40 - 14 * (cols - 1)) / cols
   const carta = (ic: Icone, t: string, s: string, bg: string, fg: string, vai: () => void) => <Toque papel="link" rotulo={`${t}. ${s}`} onPress={vai} style={{ flex: 1, borderRadius: 20, backgroundColor: bg, padding: 14, gap: 4, minHeight: 112 }}><Ic n={ic} s={26} c={fg} /><View style={{ marginTop: 'auto' }}><T w={700} c={fg} style={{ lineHeight: 20 }} n={2}>{t}</T><T s={14} c={fg}>{s}</T></View></Toque>
   const levar = <Toque papel="link" rotulo="Compartilhar uma receita com o grupo" onPress={() => router.push('/trazer')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderRadius: 18, paddingHorizontal: 12, backgroundColor: C.ceu }}><View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.azul, alignItems: 'center', justifyContent: 'center' }}><Ic n="book" s={22} c="#fff" /></View><T style={{ flex: 1 }}>Compartilhar uma receita</T><Ic n="plus" c={C.azul} /></Toque>
@@ -30,6 +31,7 @@ export default function Familia() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 20 }}><Redondo ic="plus" rotulo="Convidar parente" fg={C.vermelho} onPress={() => router.push('/convite')} />{ms.map(m => <Toque key={m.user_id} papel="link" rotulo={`Ver o perfil de ${pessoa(e, m.user_id).nome}`} onPress={() => router.push(`/pessoa/${m.user_id}`)}><Rosto a={pessoa(e, m.user_id).avatar} /></Toque>)}</ScrollView>
         <View style={{ flexDirection: 'row', gap: 4, paddingHorizontal: 20 }}>{ABAS.map(([k, t]) => <Toque key={k} rotulo={t} ligado={aba === k} onPress={() => setAba(k)} style={{ flex: 1, height: 46, borderTopLeftRadius: 14, borderTopRightRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: aba === k ? '#fff' : '#A32311' }}><T s={15} w={700} c={aba === k ? C.tinta : '#fff'}>{t}</T></Toque>)}</View>
       </View>}>
+      <Pediram />
       {aba === 'feed' ? <>
         <Toque papel="link" rotulo="Mostrar o que você cozinhou" onPress={() => router.push('/mostrar')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderRadius: 18, paddingHorizontal: 12, backgroundColor: C.cinza }}><Rosto a={pessoa(e, e.eu).avatar} s={40} /><T style={{ flex: 1 }}>O que saiu do forno hoje?</T><View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.vermelho, alignItems: 'center', justifyContent: 'center' }}><Ic n="cam" c="#fff" /></View></Toque>
         {levar}
@@ -42,7 +44,7 @@ export default function Familia() {
       </Toque>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         {carta('cal', en ? en.titulo : 'Quem leva o quê', en ? (faltam ? (faltam === 1 ? 'Falta 1 prato' : `Faltam ${faltam} pratos`) : dataLonga(en.quando)) : 'Marcar um encontro', C.azul, '#fff', () => (en ? router.push(`/encontro/${en.id}`) : router.push('/encontro/novo')))}
-        {carta('mic', 'Pede pra vó', abertos.length ? (abertos.length === 1 ? '1 receita por contar' : `${abertos.length} receitas por contar`) : 'Pedir uma receita', C.rosa, C.tinta, () => router.push('/pedidos'))}
+        {carta('chat', 'Pedir uma receita', abertos.length ? (abertos.length === 1 ? 'Esperando 1 resposta' : `Esperando ${abertos.length} respostas`) : 'Para quem sabe fazer', C.rosa, C.tinta, () => router.push('/pedidos'))}
       </View>
       </> : <>
         {levar}

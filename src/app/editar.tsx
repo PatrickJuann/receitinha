@@ -4,10 +4,10 @@ import { ScrollView, View } from 'react-native'
 import { escreverIngrediente, escreverPasso, ingredientes, lerIngrediente, lerPasso, pessoa } from '../dados/contas'
 import { useLoja } from '../dados/loja'
 import type { Categoria } from '../dados/tipos'
-import { arteDe, Prato } from '../ui/arte'
+import { arteDe, Ic, Prato } from '../ui/arte'
 import { EscolheCapa } from '../ui/capa'
 import { pegarFoto } from '../ui/imagem'
-import { avisa, Botao, Campo, Chip, Foto, mensagem, Sub, T, Tela, Titulo, useTopo, Voltar } from '../ui/kit'
+import { avisa, Botao, Campo, Chip, Foto, Mao, mensagem, Sub, T, Tela, Titulo, Toque, useTopo, Voltar } from '../ui/kit'
 import { Linhas, nova, type Linha } from '../ui/linhas'
 import { C, fundos } from '../ui/tema'
 
@@ -23,6 +23,7 @@ export default function Editar() {
   const [ings, setIngs] = useState<Linha[]>(() => ing0), [passos, setPassos] = useState<Linha[]>(() => (base ? base.passos.map(p => nova(escreverPasso(p))) : L?.passos.length ? L.passos.map(t => nova(t)) : [nova()]))
   const [dica, setDica] = useState(base?.dica ?? L?.dica ?? ''), [mudanca, setMudanca] = useState(versao ? '' : (base?.mudanca ?? '')), [cor, setCor] = useState(base?.cor ?? 'rosa'), [foto, setFoto] = useState<string | null>(versao ? null : (base?.foto ?? null)), [local, setLocal] = useState<string | null>(null)
   const [duvidas, setDuvidas] = useState(() => (L?.duvidas ?? []).filter(d => ing0[d.ingrediente]).map(d => ({ ...d, k: ing0[d.ingrediente].k, escolha: -1 })))
+  const [verFala, setVerFala] = useState(false), ped = id ? undefined : e.pedidos.find(p => p.id === ini?.pedido_id && p.para === e.eu)
   const caderno = versao ? null : (base?.caderno ?? ini?.caderno ?? null)
 
   // enquanto ninguém escolhe, o desenho acompanha o nome da receita
@@ -43,15 +44,18 @@ export default function Editar() {
       ingredientes: I, passos: P, dica: dica.trim().slice(0, 500), arte: escolhida ?? arteDe(t, cat), cor, foto: local ? await acoes.enviar('fotos', local) : foto, caderno, mudanca: mudanca.trim().slice(0, 200),
       ...(id ? {} : { origem_id: versao ?? null, pedido_id: ini?.pedido_id ?? null }),
     }, id)
+    // a receita pedida já vai para o grupo de quem pediu
+    if (ped) { await acoes.compartilhar(k, [ped.grupo_id], null, false); await acoes.responder(ped.id, { audio: null, segundos: null, texto: ini?.fala ?? t }) }
     porRascunho(null)
     if (id) router.back(); else router.replace(`/receita/${k}`)
   }
   const trocaFoto = async (de: 'camera' | 'galeria') => { try { const u = await pegarFoto(de); if (u) setLocal(u) } catch (x) { avisa(mensagem(x)) } }
   return (
     <Tela rolagem={lista} parada={parada} aoRolar={r => { if (parada) rolou.current = { ...r, y: rolou.current.y }; else rolou.current = r }} topo={<View style={{ paddingTop: topo, paddingHorizontal: 20, paddingBottom: 12, backgroundColor: caderno && L ? C.choco : C.branco, gap: 12 }}><Voltar bg={caderno && L ? '#fff' : C.cinza} />{caderno && L ? <Foto caminho={caderno} rotulo="Página do caderno" style={{ height: 200, borderRadius: 14 }} /> : null}</View>}
-      pe={<Botao t={id ? 'Guardar mudanças' : 'Guardar no meu livro'} onPress={salvar} />}>
-      <Titulo s={30}>{id ? 'Editar receita' : versao ? 'A sua versão' : L ? (caderno ? 'Li o caderno. Confere?' : 'Achei a receita. Confere?') : 'Nova receita'}</Titulo>
-      {ini?.exemplo ? <View style={{ padding: 14, borderRadius: 14, backgroundColor: C.ceu }}><T s={15}>Na família de exemplo a leitura não acontece de verdade: este é um pudim de mentirinha. Com a sua conta, a IA lê a sua foto ou o seu link.</T></View> : null}
+      pe={<Botao t={id ? 'Guardar mudanças' : ped ? `Guardar e mandar para ${pessoa(e, ped.de).nome}` : 'Guardar no meu livro'} onPress={salvar} />}>
+      <Titulo s={30}>{id ? 'Editar receita' : versao ? 'A sua versão' : L ? (caderno ? 'Li o caderno. Confere?' : ini?.fala ? 'Escrevi o que você contou. Confere?' : 'Achei a receita. Confere?') : 'Nova receita'}</Titulo>
+      {ini?.exemplo ? <View style={{ padding: 14, borderRadius: 14, backgroundColor: C.ceu }}><T s={15}>{ini.fala ? 'Isto é uma simulação: a fala e o bolo são de exemplo.' : 'Na família de exemplo a leitura não acontece de verdade: este é um pudim de mentirinha. Com a sua conta, a IA lê a sua foto ou o seu link.'}</T></View> : null}
+      {ini?.fala ? <Toque rotulo={verFala ? 'Esconder o que você falou' : 'Ver o que você falou'} onPress={() => setVerFala(!verFala)} style={{ backgroundColor: C.rosa, borderRadius: 16, padding: 14, gap: 8 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Ic n="mic" s={22} /><T w={700} style={{ flex: 1 }}>{verFala ? 'O que você falou' : 'Ver o que você falou'}</T></View>{verFala ? <Mao>“{ini.fala}”</Mao> : null}</Toque> : null}
       {versao && base ? <T s={15}>Partindo de {base.titulo}, de {base.de_quem || pessoa(e, base.dono).nome}. Mude o que quiser: a original continua igual.</T> : null}
       {duvidas.map((d, i) => (
         <View key={d.k} style={{ backgroundColor: C.amarelo, borderRadius: 18, padding: 14, gap: 10 }}><T s={17} w={700}>{d.pergunta}</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

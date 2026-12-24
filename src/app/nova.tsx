@@ -37,7 +37,7 @@ export default function Nova() {
       <Titulo s={40}>Como está a receita hoje?</Titulo><T s={17}>Traga do jeito que tiver. O app organiza ingredientes e passos.</T>
       <Jeito ic="cam" t="No caderno" s="A foto vira receita" bg={C.vermelho} fg="#fff" onPress={() => setAbre(abre === 'foto' ? '' : 'foto')} />
       {abre === 'foto' ? <View style={{ flexDirection: 'row', gap: 10 }}><Botao t="Tirar foto" bg={C.tinta} style={{ flex: 1 }} onPress={() => doCaderno('camera')} /><Botao t="Da galeria" bg="#fff" fg={C.tinta} style={{ flex: 1 }} onPress={() => doCaderno('galeria')} /></View> : null}
-      <Jeito ic="mic" t="Na cabeça de alguém" s="Peça e guarde a voz contando" bg={C.azul} fg="#fff" onPress={() => router.replace('/pedidos')} />
+      <Jeito ic="mic" t="Vou falar" s="Conte em voz alta, o app escreve" bg={C.azul} fg="#fff" onPress={() => router.replace('/falar')} />
       <Jeito ic="link" t="Na internet" s="Cole o link do site" bg="#fff" onPress={() => setAbre(abre === 'link' ? '' : 'link')} />
       {abre === 'link' ? <View style={{ gap: 10 }}><Campo accessibilityLabel="Endereço da receita" placeholder="https://" value={link} onChangeText={setLink} autoCapitalize="none" autoCorrect={false} keyboardType="url" /><Botao t="Buscar receita" bg={C.tinta} onPress={daInternet} /></View> : null}
       <Jeito ic="pen" t="Vou digitar" s="Comece numa página em branco" bg="#fff" onPress={() => vai(null)} />

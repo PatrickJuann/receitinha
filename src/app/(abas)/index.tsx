@@ -6,6 +6,7 @@ import { useLoja } from '../../dados/loja'
 import { Ic, Prato, Rosto } from '../../ui/arte'
 import { CartaReceita } from '../../ui/carta'
 import { avisa, Redondo, T, Titulo, Toque, useTopo } from '../../ui/kit'
+import { Pediram } from '../../ui/pediram'
 import { C, F } from '../../ui/tema'
 
 const semAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -35,6 +36,7 @@ export default function Livro() {
       {semRede ? <View style={{ backgroundColor: C.amarelo, paddingHorizontal: 20, paddingVertical: 8 }}><T s={14} w={600}>Sem internet. Você está vendo a última cópia do livro.</T></View> : null}
       <FlatList key={cols} data={lista} numColumns={cols} keyExtractor={r => r.id} columnWrapperStyle={{ gap: 14 }} contentContainerStyle={{ padding: 20, gap: 18, flexGrow: 1 }} keyboardShouldPersistTaps="handled"
         refreshing={puxando} onRefresh={async () => { setPuxando(true); try { await recarregar() } catch { avisa('Sem internet agora.') } finally { setPuxando(false) } }}
+        ListHeaderComponent={aba === 'todas' && !b ? <View style={{ gap: 12 }}><Pediram /></View> : undefined}
         ListEmptyComponent={<View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}><Prato n="panela" s={150} /><T s={17} style={{ textAlign: 'center' }}>{livro.length ? 'Nada por aqui ainda. Que tal pedir essa receita para a família?' : 'Seu livro está em branco. Toque no + e guarde a primeira receita.'}</T></View>}
         renderItem={({ item: r }) => <CartaReceita r={r} lado={lado} />} />
     </View>

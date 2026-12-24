@@ -26,7 +26,7 @@ const Rotas = () => {
       <Stack.Protected guard={dentro}>
         <Stack.Screen name="(abas)" />
         {['receita/[id]', 'cozinhar/[id]', 'arvore/[id]', 'compartilhar/[id]', 'editar', 'convite', 'panela', 'pedidos', 'encontro/[id]', 'impresso', 'perfil', 'pessoa/[id]', 'feito/[id]', 'mandar/[id]', 'capa/[id]', 'descobrir'].map(n => <Stack.Screen key={n} name={n} />)}
-        {['nova', 'encontro/novo', 'mostrar', 'grupo', 'trazer'].map(n => <Stack.Screen key={n} name={n} options={{ presentation: 'modal' }} />)}
+        {['nova', 'falar', 'encontro/novo', 'mostrar', 'grupo', 'trazer'].map(n => <Stack.Screen key={n} name={n} options={{ presentation: 'modal' }} />)}
       </Stack.Protected>
     </Stack>
   )

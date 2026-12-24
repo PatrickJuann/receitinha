@@ -1,47 +1,53 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { View } from 'react-native'
 import { membrosDe, pessoa } from '../dados/contas'
 import { useLoja } from '../dados/loja'
 import type { Pedido } from '../dados/tipos'
-import { Ic, Rosto } from '../ui/arte'
-import { Audio, Gravador, type Gravado } from '../ui/audio'
-import { avisa, Botao, Campo, Chip, confirma, Mao, Sub, T, Tela, Titulo, Toque, useTopo, Voltar, mandar } from '../ui/kit'
+import { Ic, Prato, Rosto } from '../ui/arte'
+import { avisa, Botao, Campo, confirma, Redondo, Sub, T, Tela, Titulo, Toque, useTopo, Voltar, zap } from '../ui/kit'
 import { C } from '../ui/tema'
 
-const Responder = ({ p, fecha }: { p: Pedido; fecha: () => void }) => {
-  const { acoes } = useLoja(), [g, setG] = useState<Gravado | null>(null), [t, setT] = useState('')
-  const manda = async () => { if (!g && !t.trim()) return avisa('Grave ou escreva a resposta.'); await acoes.responder(p.id, { audio: g ? await acoes.enviar('audios', g.uri) : null, segundos: g?.segundos ?? null, texto: t.trim() }); fecha() }
-  return <View style={{ gap: 10 }}><Gravador valor={g} muda={setG} /><Campo accessibilityLabel="Resposta escrita" multiline value={t} onChangeText={setT} placeholder="Ou escreva como faz" maxLength={4000} style={{ backgroundColor: C.cinza, minHeight: 90 }} /><Botao t="Guardar a resposta" bg={C.tinta} onPress={manda} /></View>
-}
+const recado = (nome: string, texto: string) => `${nome}, quero aprender a sua receita: ${texto}. Abre o Receitinha e toca em "Falar a receita". É só contar, o app escreve sozinho.`
 export default function Pedidos() {
-  const { e, grupo, acoes, porRascunho } = useLoja(), topo = useTopo(), [t, setT] = useState(''), [para, setPara] = useState<string | null>(null), [outro, setOutro] = useState(''), [abre, setAbre] = useState<string | null>(null)
-  if (!grupo) return <Tela bg={C.rosa} topo={<View style={{ paddingTop: topo, paddingHorizontal: 20 }}><Voltar /></View>}><Titulo>Pede pra vó</Titulo><T s={17}>Para pedir uma receita a alguém, primeiro crie o grupo da família.</T><Botao t="Criar um grupo" onPress={() => router.replace('/grupo')} /></Tela>
-  const ms = membrosDe(e, grupo).filter(m => m.user_id !== e.eu), ps = e.pedidos.filter(p => p.grupo_id === grupo).sort((a, b) => b.criado_em.localeCompare(a.criado_em)), vo = ms.map(m => pessoa(e, m.user_id)).find(p => /v[óo]/i.test(p.nome)) ?? pessoa(e, ms[0]?.user_id)
-  const pedir = async () => { const nome = para ? pessoa(e, para).nome : outro.trim(); if (!t.trim()) return avisa('Escreva qual receita você quer.'); if (!nome) return avisa('Escolha para quem é o pedido.'); await acoes.pedir({ grupo_id: grupo, para, para_nome: nome.slice(0, 60), texto: t.trim().slice(0, 300) }); setT(''); setOutro('') }
-  return (
-    <Tela bg={C.rosa} topo={<View style={{ paddingTop: topo, paddingHorizontal: 20 }}><Voltar /></View>}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}><Titulo s={35} style={{ flex: 1 }}>Pede pra vó</Titulo><Rosto a={vo.avatar} s={100} /></View>
-      <T s={17}>Ou pra tia, pro pai, pro vizinho. A pessoa conta do jeito dela, e a voz fica guardada junto da receita.</T>
-      <View style={{ backgroundColor: '#fff', borderRadius: 20, padding: 16, gap: 12 }}>
-        <Campo accessibilityLabel="Qual receita" value={t} onChangeText={setT} multiline placeholder="Vó, como faz aquele doce de abóbora?" maxLength={300} style={{ backgroundColor: C.cinza }} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{ms.map(m => <Chip key={m.user_id} t={pessoa(e, m.user_id).nome} on={para === m.user_id} onPress={() => setPara(para === m.user_id ? null : m.user_id)} />)}</ScrollView>
-        {para ? null : <Campo accessibilityLabel="Nome de quem não usa o app" value={outro} onChangeText={setOutro} placeholder="Ou o nome de quem não usa o app" maxLength={60} style={{ backgroundColor: C.cinza }} />}
-        <Botao t="Pedir" bg={C.tinta} onPress={pedir} />
+  const { e, grupo, acoes, porRascunho } = useLoja(), topo = useTopo(), [t, setT] = useState(''), [para, setPara] = useState<string | null>(null), [foi, setFoi] = useState<{ nome: string; texto: string } | null>(null)
+  const topoDaTela = <View style={{ paddingTop: topo, paddingHorizontal: 20 }}><Voltar /></View>
+  if (!grupo) return <Tela bg={C.rosa} topo={topoDaTela}><Titulo>Pedir uma receita</Titulo><T s={17}>Para pedir uma receita a alguém, primeiro crie o grupo da família.</T><Botao t="Criar um grupo" onPress={() => router.replace('/grupo')} /></Tela>
+  const ms = membrosDe(e, grupo).filter(m => m.user_id !== e.eu), ps = e.pedidos.filter(p => p.grupo_id === grupo && p.de === e.eu).sort((a, b) => b.criado_em.localeCompare(a.criado_em)), nome = para ? pessoa(e, para).nome : ''
+  const pedir = async () => {
+    if (!para) return avisa('Escolha quem faz a receita.')
+    const texto = t.trim().slice(0, 300)
+    if (!texto) return avisa('Escreva qual receita você quer.')
+    await acoes.pedir({ grupo_id: grupo, para, para_nome: nome.slice(0, 60), texto }); setFoi({ nome, texto }); setT(''); setPara(null)
+  }
+  if (foi) return (
+    <Tela bg={C.rosa} topo={topoDaTela} pe={<><Botao t="Avisar no WhatsApp" ic="chat" bg={C.verde} onPress={() => zap(recado(foi.nome, foi.texto))} /><Botao t="Agora não" bg={C.rosa} fg={C.tinta} onPress={() => setFoi(null)} /></>}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14 }}><Prato n="panela" s={200} /><Titulo style={{ textAlign: 'center' }}>Pedido enviado</Titulo><T s={18} style={{ textAlign: 'center' }}>{foi.nome} vai ver o pedido ao abrir o app. Quando contar a receita, ela aparece pronta aqui para você.</T></View>
+    </Tela>
+  )
+  const meu = (p: Pedido) => {
+    const feita = e.receitas.find(r => r.pedido_id === p.id)
+    const abre = () => { if (feita) return router.push(`/receita/${feita.id}`); porRascunho({ pedido_id: p.id, de_quem: p.para_nome }); router.push('/editar') }
+    return (
+      <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 20, padding: 12, minHeight: 80 }}>
+        <Rosto a={pessoa(e, p.para).avatar} s={48} /><View style={{ flex: 1 }}><T w={700} n={2}>{feita?.titulo ?? p.texto}</T><T s={15}>{p.respondido_em ? `${p.para_nome} já contou` : `Esperando ${p.para_nome}`}</T></View>
+        {p.respondido_em ? <Botao t={feita ? 'Ver' : 'Escrever'} s={16} bg={C.azul} onPress={abre} />
+          : <><Redondo ic="chat" rotulo="Lembrar no WhatsApp" bg={C.cinza} onPress={() => zap(recado(p.para_nome, p.texto))} /><Redondo ic="x" rotulo="Apagar pedido" bg={C.cinza} onPress={async () => { if (await confirma('Apagar este pedido?', `${p.para_nome} deixa de ver.`, 'Apagar')) await acoes.apagarPedido(p.id) }} /></>}
       </View>
-      {ps.length ? <Sub>Pedidos</Sub> : null}
-      {ps.map(p => { const vindo = p.para === e.eu, feita = e.receitas.find(r => r.pedido_id === p.id), pr = p.para ? pessoa(e, p.para) : null; return (
-        <View key={p.id} style={{ gap: 8 }}>
-          <View style={{ alignSelf: 'flex-end', maxWidth: '82%', backgroundColor: C.azul, borderRadius: 20, borderBottomRightRadius: 4, paddingHorizontal: 16, paddingVertical: 12 }}><T s={14} w={700} c={C.ceu}>{p.de === e.eu ? 'Você' : pessoa(e, p.de).nome} pediu para {vindo ? 'você' : p.para_nome}</T><T c="#fff">{p.texto}</T></View>
-          <View style={{ backgroundColor: '#fff', borderRadius: 20, borderBottomLeftRadius: 4, padding: 14, gap: 12 }}>
-            {p.respondido_em ? <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>{pr ? <Rosto a={pr.avatar} s={36} /> : null}<T w={700}>{p.para_nome} contou</T></View>{p.audio ? <Audio caminho={p.audio} segundos={p.segundos} /> : null}{p.resposta ? <Mao s={18}>“{p.resposta}”</Mao> : null}
-              <Toque papel="link" rotulo={feita ? `Abrir ${feita.titulo}` : 'Escrever a receita'} onPress={() => { if (feita) return router.push(`/receita/${feita.id}`); porRascunho({ pedido_id: p.id, de_quem: p.para_nome }); router.push('/editar') }} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 48, borderTopWidth: 1, borderColor: C.linha }}><T w={700} c={C.azul} style={{ flex: 1 }}>{feita ? `Abrir ${feita.titulo}` : 'Escrever a receita e guardar no livro'}</T><Ic n="next" s={20} c={C.azul} /></Toque></>
-              : abre === p.id ? <Responder p={p} fecha={() => setAbre(null)} />
-                : <><T>{vindo ? 'Esperando você contar.' : `Esperando ${p.para_nome} contar. Está com a pessoa agora? Grave por ela.`}</T><View style={{ flexDirection: 'row', gap: 8 }}><Botao t={vindo ? 'Responder' : 'Gravar'} ic="mic" s={16} style={{ flex: 1 }} onPress={() => setAbre(p.id)} />{p.de === e.eu ? <Botao t="Lembrar" s={16} bg={C.cinza} fg={C.tinta} style={{ flex: 1 }} onPress={async () => { await mandar(p.texto) }} /> : null}</View></>}
-            {p.de === e.eu && !p.respondido_em ? <Toque rotulo="Apagar pedido" onPress={async () => { if (await confirma('Apagar este pedido?', 'Ele some para todo o grupo.', 'Apagar')) await acoes.apagarPedido(p.id) }} style={{ minHeight: 44, justifyContent: 'center' }}><T s={15} w={700} c={C.vermelho}>Apagar pedido</T></Toque> : null}
-          </View>
-        </View>) })}
+    )
+  }
+  return (
+    <Tela bg={C.rosa} topo={topoDaTela}>
+      <Titulo s={38}>Pedir uma receita</Titulo>
+      <T s={18} w={700}>Quem faz?</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 }}>{ms.map(m => { const p = pessoa(e, m.user_id), on = para === m.user_id; return (
+        <Toque key={m.user_id} papel="radio" rotulo={p.nome} ligado={on} onPress={() => setPara(m.user_id)} style={{ width: '33.33%', alignItems: 'center', gap: 6 }}><View style={{ borderRadius: 44, borderWidth: 5, borderColor: on ? C.vermelho : C.rosa }}><Rosto a={p.avatar} s={74} /></View><T s={15} w={on ? 800 : 600} style={{ textAlign: 'center' }}>{p.nome}</T></Toque>) })}
+        <Toque rotulo="Convidar alguém" onPress={() => router.push('/convite')} style={{ width: '33.33%', alignItems: 'center', gap: 6 }}><View style={{ margin: 5, width: 74, height: 74, borderRadius: 37, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Ic n="plus" s={30} c={C.vermelho} /></View><T s={15} w={600}>Convidar</T></Toque>
+      </View>
+      <T s={18} w={700} style={{ marginTop: 4 }}>Qual receita?</T>
+      <Campo accessibilityLabel="Qual receita" value={t} onChangeText={setT} placeholder="Ex.: Doce de abóbora" maxLength={300} />
+      <Botao t={para ? `Pedir para ${nome}` : 'Pedir'} onPress={pedir} />
+      {ps.length ? <><Sub style={{ marginTop: 10 }}>Seus pedidos</Sub>{ps.map(meu)}</> : null}
     </Tela>
   )
 }

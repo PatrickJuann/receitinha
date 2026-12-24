@@ -7,7 +7,7 @@ import { nuvem, sb, temNuvem } from './nuvem'
 import type { Acoes, Estado, Lida, Vitrine } from './tipos'
 
 type Modo = 'abrindo' | 'fora' | 'demo' | 'conta'
-export type Rascunho = { lida?: Lida; caderno?: string | null; pedido_id?: string | null; de_quem?: string; exemplo?: boolean }
+export type Rascunho = { lida?: Lida; fala?: string; caderno?: string | null; pedido_id?: string | null; de_quem?: string; exemplo?: boolean }
 type Loja = {
   modo: Modo; e: Estado; acoes: Acoes; semRede: boolean; grupo: string | null; escolherGrupo(g: string): void
   // guarda na memória as receitas públicas abertas agora, para todas as telas as enxergarem
