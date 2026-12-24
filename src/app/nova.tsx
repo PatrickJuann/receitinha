@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
+import { permiteIA } from '../dados/legal'
 import { useLoja, type Rascunho } from '../dados/loja'
 import { Ic, Prato } from '../ui/arte'
 import type { Icone } from '../ui/desenhos'
@@ -14,22 +15,24 @@ const Jeito = ({ ic, t, s, bg, fg = C.tinta, onPress }: { ic: Icone; t: string; 
   </Toque>
 )
 export default function Nova() {
-  const { acoes, porRascunho, modo } = useLoja(), topo = useTopo(), [lendo, setLendo] = useState(''), [abre, setAbre] = useState<'' | 'foto' | 'link'>(''), [link, setLink] = useState('')
+  const { e, acoes, porRascunho, modo } = useLoja(), topo = useTopo(), [lendo, setLendo] = useState(''), [abre, setAbre] = useState<'' | 'foto' | 'link'>(''), [link, setLink] = useState('')
   const vai = (r: Rascunho | null) => { porRascunho(r); router.replace('/editar') }
   const doCaderno = async (de: 'camera' | 'galeria') => {
     try {
+      if (modo === 'conta' && !(await permiteIA(e.eu))) return
       const uri = await pegarFoto(de, 2000)
       if (!uri) return
       setLendo('Lendo a letra do caderno')
       const caderno = await acoes.enviar('fotos', uri)
-      try { vai({ caderno, exemplo: modo === 'demo', lida: await acoes.ler({ foto: caderno }) }) } catch (e) { avisa(`${mensagem(e)} A foto ficou guardada, e você pode digitar a receita.`); vai({ caderno }) }
-    } catch (e) { avisa(mensagem(e)) } finally { setLendo('') }
+      try { vai({ caderno, exemplo: modo === 'demo', lida: await acoes.ler({ foto: caderno }) }) } catch (x) { avisa(`${mensagem(x)} A foto ficou guardada, e você pode digitar a receita.`); vai({ caderno }) }
+    } catch (x) { avisa(mensagem(x)) } finally { setLendo('') }
   }
   const daInternet = async () => {
     const m = link.trim().match(/https?:\/\/\S+/i)?.[0] ?? (/^[\w-]+(\.[\w-]+)+\/?\S*$/.test(link.trim()) ? 'https://' + link.trim() : null)
     if (!m) return avisa('Cole o endereço completo da receita.')
+    if (modo === 'conta' && !(await permiteIA(e.eu))) return
     setLendo('Buscando a receita no site')
-    try { vai({ exemplo: modo === 'demo', lida: await acoes.ler({ link: m }) }) } catch (e) { avisa(mensagem(e)) } finally { setLendo('') }
+    try { vai({ exemplo: modo === 'demo', lida: await acoes.ler({ link: m }) }) } catch (x) { avisa(mensagem(x)) } finally { setLendo('') }
   }
   if (lendo) return <View style={{ flex: 1, backgroundColor: C.amarelo, alignItems: 'center', justifyContent: 'center', gap: 20, padding: 30 }}><Prato n="panela" s={220} /><Titulo s={32} style={{ textAlign: 'center' }}>{lendo}</Titulo><ActivityIndicator size="large" color={C.tinta} /><T style={{ textAlign: 'center' }}>Pode levar até um minuto.</T></View>
   return (

@@ -12,13 +12,14 @@ const MIC = 'O app usa o microfone para ouvir você contar a receita.'
 const config: ExpoConfig = {
   name: NOME, slug: 'receitinha', owner: 'patrickjuan', scheme: 'receitinha', version: '1.0.0', orientation: 'portrait', icon: './assets/icon.png', userInterfaceStyle: 'light',
   ios: { bundleIdentifier: ID, supportsTablet: true, usesAppleSignIn: true, ...(site ? { associatedDomains: [`applinks:${site}`] } : {}), infoPlist: { ITSAppUsesNonExemptEncryption: false, CFBundleDevelopmentRegion: 'pt-BR' } },
-  android: { package: ID, predictiveBackGestureEnabled: false, ...(site ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host: site, pathPrefix: '/c/' }], category: ['BROWSABLE', 'DEFAULT'] }] } : {}), adaptiveIcon: { backgroundColor: '#FFCF40', foregroundImage: './assets/android-icon-foreground.png' } },
+  android: { package: ID, blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'], predictiveBackGestureEnabled: false, ...(site ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host: site, pathPrefix: '/c/' }], category: ['BROWSABLE', 'DEFAULT'] }] } : {}), adaptiveIcon: { backgroundColor: '#FFCF40', foregroundImage: './assets/android-icon-foreground.png' } },
   web: { favicon: './assets/favicon.png', bundler: 'metro', output: 'single' },
   plugins: [
     ['expo-router', { asyncRoutes: false }], 'expo-font', 'expo-apple-authentication', 'expo-image', 'expo-sharing',
     ['expo-splash-screen', { image: './assets/splash.png', imageWidth: 200, backgroundColor: '#FFCF40' }],
     ['expo-image-picker', { cameraPermission: 'O app usa a câmera para fotografar o caderno de receitas e os pratos que você fez.', photosPermission: 'O app abre a galeria para você escolher a foto de uma receita ou de um prato.', microphonePermission: MIC }],
-    ['expo-audio', { microphonePermission: MIC }],
+    // tocar com o app fechado exigiria uma declaração a mais no Google Play
+    ['expo-audio', { microphonePermission: MIC, enableBackgroundPlayback: false }],
     ['expo-speech-recognition', { microphonePermission: MIC, speechRecognitionPermission: 'O app transforma a sua fala em texto para escrever a receita.' }],
     ['expo-notifications', { color: '#D0321A', defaultChannel: 'pedidos', mode: 'production' }],
     ...(iosId ? [['@react-native-google-signin/google-signin', { iosUrlScheme: iosId.split('.').reverse().join('.') }] as [string, object]] : []),

@@ -32,7 +32,7 @@ A chave da IA fica nos segredos das funções do Supabase, com o nome `ANTHROPIC
 npm run tipos && npm run lint && npm run testes
 ```
 
-As regras do banco rodam num Postgres local, com o endereço dele em `PG`: `sh testes/preparar.sh NOME_DO_BANCO`, depois `node testes/regras.mjs`, `node testes/dinamicas.mjs`, `node testes/publicas.mjs` e `node testes/avisos.mjs`.
+As regras do banco rodam num Postgres local, com o endereço dele em `PG`: `sh testes/preparar.sh NOME_DO_BANCO`, depois `node testes/regras.mjs`, `node testes/dinamicas.mjs`, `node testes/publicas.mjs`, `node testes/filtro.mjs` e `node testes/avisos.mjs`.
 
 ## Convite por link
 
@@ -41,6 +41,8 @@ Os convites viram link quando o app sabe qual é o domínio. Enquanto `EXPO_PUBL
 1. Coloque a pasta `site/` no domínio, com HTTPS e sem redirecionar.
 2. Ponha `EXPO_PUBLIC_SITE=https://o-dominio` nos perfis do `eas.json` e gere uma versão nova.
 3. Para o Android, complete `site/.well-known/assetlinks.json` com a impressão SHA-256 da chave de assinatura que aparece na Play Console.
+
+A pasta também tem as páginas que as lojas pedem: `privacidade/`, `termos/`, `suporte/` e `apagar-conta/`. Antes de publicar, troque `CONTATO@DOMINIO` nelas pelo e-mail de contato e preencha `EXPO_PUBLIC_EMAIL`. Enquanto `EXPO_PUBLIC_SITE` estiver vazio, os links não aparecem no app.
 
 O servidor precisa entregar `apple-app-site-association` como `application/json` e mandar qualquer `/c/CODIGO` para `c/index.html` (os arquivos `_redirects` e `_headers` já fazem isso na Netlify e no Cloudflare Pages).
 
