@@ -12,7 +12,20 @@
           "package_name": "com.patrickjuann.receitinha"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1066428367736-uedvvbdab585u2jekfoauoi6q2dgpnqa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.patrickjuann.receitinha",
+            "certificate_hash": "5e67fb4efc690c80d7f218d5b8adb21c330ca5f5"
+          }
+        },
+        {
+          "client_id": "1066428367736-7648jbh3ntidld9urqgf28thkri7c7p2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAkpQS75A8oxX52QWldISf6Nu1ML0QdfEE"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1066428367736-7648jbh3ntidld9urqgf28thkri7c7p2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

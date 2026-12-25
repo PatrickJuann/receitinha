@@ -15,7 +15,8 @@
         "EXPO_PUBLIC_SUPABASE_URL": "https://xmsclnflyheurwzifglv.supabase.co",
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_7GfHVfUL-wXyFdFfxX1tkQ_qIil7UVB",
         "EXPO_PUBLIC_SITE": "https://receitinhaapp.com",
-        "EXPO_PUBLIC_EMAIL": "contato@receitinhaapp.com"
+        "EXPO_PUBLIC_EMAIL": "contato@receitinhaapp.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_ID": "1066428367736-7648jbh3ntidld9urqgf28thkri7c7p2.apps.googleusercontent.com"
       }
     },
     "development": {
