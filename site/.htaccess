@@ -1,0 +1,9 @@
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(?!\.well-known/) https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteCond %{REQUEST_URI} !^/c/index\.html$
+RewriteRule ^c/.+ /c/index.html [L]
+<Files "apple-app-site-association">
+  ForceType application/json
+</Files>
