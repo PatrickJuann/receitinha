@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1066428367736",
+    "project_id": "receitinha-ada00",
+    "storage_bucket": "receitinha-ada00.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1066428367736:android:0f0be54d68cb421bcb7e8d",
+        "android_client_info": {
+          "package_name": "com.patrickjuann.receitinha"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkpQS75A8oxX52QWldISf6Nu1ML0QdfEE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
