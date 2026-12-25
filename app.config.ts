@@ -12,7 +12,7 @@ const MIC = 'O app usa o microfone para ouvir você contar a receita.'
 const config: ExpoConfig = {
   name: NOME, slug: 'receitinha', owner: 'patrickjuan', scheme: 'receitinha', version: '1.0.0', orientation: 'portrait', icon: './assets/icon.png', userInterfaceStyle: 'light',
   ios: { bundleIdentifier: ID, supportsTablet: true, usesAppleSignIn: true, ...(site ? { associatedDomains: [`applinks:${site}`] } : {}), infoPlist: { ITSAppUsesNonExemptEncryption: false, CFBundleDevelopmentRegion: 'pt-BR' } },
-  android: { package: ID, blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'], predictiveBackGestureEnabled: false, ...(site ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host: site, pathPrefix: '/c/' }], category: ['BROWSABLE', 'DEFAULT'] }] } : {}), adaptiveIcon: { backgroundColor: '#FFCF40', foregroundImage: './assets/android-icon-foreground.png' } },
+  android: { package: ID, googleServicesFile: './google-services.json', blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'], predictiveBackGestureEnabled: false, ...(site ? { intentFilters: [{ action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host: site, pathPrefix: '/c/' }], category: ['BROWSABLE', 'DEFAULT'] }] } : {}), adaptiveIcon: { backgroundColor: '#FFCF40', foregroundImage: './assets/android-icon-foreground.png' } },
   web: { favicon: './assets/favicon.png', bundler: 'metro', output: 'single' },
   plugins: [
     ['expo-router', { asyncRoutes: false }], 'expo-font', 'expo-apple-authentication', 'expo-image', 'expo-sharing',

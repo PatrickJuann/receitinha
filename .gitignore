@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# chave privada do Firebase: vai só na Expo, nunca aqui
+*firebase-adminsdk*.json
